@@ -14,6 +14,7 @@
       --accent: #18181b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
       background: var(--bg);
@@ -61,18 +62,32 @@
       color: var(--sub);
       font-size: 0.98rem;
     }
+
+    /* 상단 3개 카테고리 카드 */
     .cards {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
       gap: 1rem;
       margin-top: 1.25rem;
-      padding-bottom: 3rem;
+      padding-bottom: 1.5rem;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 1.2rem;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      position: relative;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.06);
+      border-color: #a1a1aa;
+    }
+    .card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
     }
     .cat {
       display: inline-block;
@@ -91,6 +106,123 @@
     .card p {
       font-size: 0.9rem;
       color: var(--sub);
+      margin-bottom: 0.8rem;
+    }
+    .card-hint {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--sub);
+      transition: color 0.18s ease;
+    }
+    .card:hover .card-hint,
+    .card.active .card-hint {
+      color: var(--accent);
+    }
+
+    /* 하단 정보 출력 영역 */
+    .info-panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 3rem;
+      animation: fadeIn 0.2s ease;
+    }
+    .info-panel.show {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-header h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+    .close-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .close-btn:hover {
+      background: #e4e4e7;
+    }
+
+    /* 아코디언 세부 정보 리스트 */
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .info-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+    .info-item:hover {
+      border-color: #a1a1aa;
+    }
+    .info-trigger {
+      width: 100%;
+      background: var(--card);
+      border: none;
+      padding: 1rem 1.1rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-family: inherit;
+    }
+    .info-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .info-arrow {
+      font-size: 0.85rem;
+      color: var(--sub);
+      transition: transform 0.2s ease;
+    }
+    .info-item.open .info-arrow {
+      transform: rotate(180deg);
+    }
+    .info-content {
+      display: none;
+      padding: 0 1.1rem 1.1rem;
+      font-size: 0.9rem;
+      color: var(--sub);
+      border-top: 1px dashed var(--border);
+      padding-top: 0.9rem;
+      background: #fcfcfd;
+    }
+    .info-item.open .info-content {
+      display: block;
+    }
+    .info-point {
+      margin-top: 0.6rem;
+      padding: 0.65rem 0.85rem;
+      background: #f4f4f5;
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 0.85rem;
     }
   </style>
 </head>
@@ -109,22 +241,160 @@
     </section>
 
     <section class="cards">
-      <article class="card">
-        <span class="cat">blank</span>
+      <article class="card" data-category="helpful">
+        <span class="cat">GUIDE</span>
         <h2>도움이 되는 정보</h2>
         <p>피부에 도움이 되는 정보가 업로드되는 공간입니다.</p>
+        <div class="card-hint">클릭해서 정보 보기 →</div>
       </article>
-      <article class="card">
-        <span class="cat">blank 2</span>
+
+      <article class="card" data-category="myth">
+        <span class="cat">FACT CHECK</span>
         <h2>올바르지 못하거나 과장된 정보</h2>
         <p>피부에 대한 소비자들의 잘못된 정보를 바로잡는 공간입니다.</p>
+        <div class="card-hint">클릭해서 정보 보기 →</div>
       </article>
-      <article class="card">
-        <span class="cat">blank 3</span>
+
+      <article class="card" data-category="basics">
+        <span class="cat">BASICS</span>
         <h2>각종 상식</h2>
         <p>알면 좋은 정보가 업로드되는 공간입니다.</p>
+        <div class="card-hint">클릭해서 정보 보기 →</div>
       </article>
     </section>
+
+    <section id="info-panel" class="info-panel">
+      <div class="panel-header">
+        <h3 id="panel-title"></h3>
+        <button type="button" id="close-panel" class="close-btn">닫기</button>
+      </div>
+      <div id="info-list" class="info-list"></div>
+    </section>
   </main>
+
+  <script>
+    const DATA = {
+      helpful: {
+        title: "도움이 되는 정보",
+        items: [
+          {
+            title: "장벽 회복을 노린다면 '세라마이드·콜레스테롤·지방산' 조합 확인",
+            body: "피부 각질층의 세포 간 지질은 세라마이드, 콜레스테롤, 유리지방산으로 구성됩니다. 세라마이드 단일 성분만 고함량으로 넣는 것보다 세 가지 지질 성분이 함께 배합되었을 때(대표적으로 3:1:1 비율) 장벽 회복 효율이 높습니다.",
+            point: "체크포인트: 보습제 전성분표에 세라마이드NP, 콜레스테롤, 스테아릭애씨드/팔미틱애씨드(지방산)가 같이 들어있는지 확인하세요."
+          },
+          {
+            title: "레티놀 입문 시 자극을 줄이는 사용법",
+            body: "레티놀은 각질 턴오버와 콜라겐 합성에 효과적이지만, 초기 사용 시 각질 탈락과 홍반(레티니제이션)이 흔히 발생합니다. 세안 직후 젖은 피부에 바르면 흡수율이 급격히 올라가 자극이 커집니다.",
+            point: "체크포인트: 주 2~3회, 피부 물기를 완전히 말린 상태에서 소량만 바르고, 자극이 느껴지면 보습제를 먼저 바른 뒤 레티놀을 얹는 방식을 권장합니다."
+          },
+          {
+            title: "자외선 차단제 적정 도포량 기준",
+            body: "제품에 표기된 SPF/PA 지수는 피부 1cm²당 2mg을 발랐을 때 측정된 수치입니다. 성인 얼굴 전체 기준 약 0.8~1g(검지·중지 두 마디 분량)에 해당하며, 이보다 얇게 바르면 차단 지수가 지수함수적으로 떨어집니다.",
+            point: "체크포인트: 한 번에 많이 바르기 부담스럽다면 얇게 두 번 나누어 레이어링하는 것이 밀림을 줄이고 차단력을 유지하는 방법입니다."
+          }
+        ]
+      },
+      myth: {
+        title: "올바르지 못하거나 과장된 정보",
+        items: [
+          {
+            title: "'천연·유기농 화장품은 무조건 순하다'는 오해",
+            body: "식물성 추출물과 천연 에센셜 오일(리모넨, 리날룰, 라벤더 오일 등)은 화학적으로 수십 가지 성분이 섞여 있어 오히려 알레르기성 접촉 피부염을 유발하는 주요 원인이 됩니다. 정제도가 높은 합성 성분이 민감성 피부에 더 안전한 경우가 많습니다.",
+            point: "팩트: 천연 여부보다 알레르기 유발 향료와 불필요한 에센셜 오일 배제 여부가 자극도를 결정합니다."
+          },
+          {
+            title: "'화장품으로 열린 모공을 완전히 닫을 수 있다'는 과장",
+            body: "모공에는 근육이 존재하지 않기 때문에 찬물 세안이나 특정 토너로 물리적으로 여닫을 수 없습니다. 알코올이나 멘톨 계열의 수렴 화장품을 썼을 때 조여지는 느낌은 일시적인 착시일 뿐입니다.",
+            point: "팩트: 모공이 커 보이지 않게 하려면 과잉 피지 조절(BHA 등)과 탄력 저하 방지(선크림, 레티놀)가 현실적인 접근입니다."
+          },
+          {
+            title: "'바르는 콜라겐이 진피층까지 흡수되어 탄력을 채운다'는 오해",
+            body: "일반 콜라겐은 분자량이 약 30만 달톤에 달해, 분자량 500달톤 이하만 통과하기 쉬운 피부 각질층을 뚫고 진피까지 도달하기 어렵습니다. 저분자 콜라겐이라도 진피층 콜라겐을 직접 대체하지는 못합니다.",
+            point: "팩트: 바르는 콜라겐은 탄력 재생보다는 피부 표면의 수분 증발을 막아주는 우수한 보습제 역할로 보는 것이 정확합니다."
+          }
+        ]
+      },
+      basics: {
+        title: "각종 상식",
+        items: [
+          {
+            title: "전성분표 표기 순서와 '1% 법칙'",
+            body: "화장품 전성분은 함량이 많은 순서대로 기재하는 것이 원칙입니다. 단, 전체 함량의 1% 이하인 성분부터는 순서와 무관하게 기재할 수 있습니다.",
+            point: "활용법: 보통 보존제(페녹시에탄올, 1,2-헥산다이올)나 점증제(카보머), 향료 뒤에 적힌 유효 추출물은 1% 미만의 미량일 가능성이 높습니다."
+          },
+          {
+            title: "유통기한(EXP)과 개봉 후 사용기한(PAO)의 차이",
+            body: "유통기한은 미개봉 상태에서 품질이 유지되는 기한입니다. 제품 뒷면의 뚜껑 열린 단지 모양 아이콘(예: 6M, 12M)이 실제 개봉 후 권장 사용기한(개월 수)입니다.",
+            point: "활용법: 순수 비타민C나 레티놀처럼 산화가 빠른 제품은 개봉 후 3~6개월 이내에 소진하는 것이 효과와 안전 면에서 유리합니다."
+          },
+          {
+            title: "SPF와 PA 지수가 의미하는 차이",
+            body: "SPF는 화상과 홍반을 일으키는 UVB 차단 지수이며, PA는 피부 노화와 색소침착을 유발하는 UVA 차단 등급(+ 개수로 표기)입니다. SPF 30은 UVB 약 96.7%, SPF 50은 약 98%를 차단합니다.",
+            point: "활용법: 지수가 무조건 높은 것보다 일상생활에서는 SPF30/PA+++ 이상 제품을 2~3시간 간격으로 덧바르는 것이 실질적인 차단 효과가 높습니다."
+          }
+        ]
+      }
+    };
+
+    const cards = document.querySelectorAll('.card');
+    const panel = document.getElementById('info-panel');
+    const panelTitle = document.getElementById('panel-title');
+    const infoList = document.getElementById('info-list');
+    const closeBtn = document.getElementById('close-panel');
+
+    let currentCategory = null;
+
+    function renderCategory(key) {
+      const category = DATA[key];
+      if (!category) return;
+
+      panelTitle.textContent = category.title;
+      infoList.innerHTML = category.items.map((item) => `
+        <div class="info-item">
+          <button type="button" class="info-trigger">
+            <span class="info-title">${item.title}</span>
+            <span class="info-arrow">▼</span>
+          </button>
+          <div class="info-content">
+            <p>${item.body}</p>
+            <div class="info-point">${item.point}</div>
+          </div>
+        </div>
+      `).join('');
+
+      // 세부 항목 클릭 시 아코디언 토글
+      infoList.querySelectorAll('.info-trigger').forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          trigger.parentElement.classList.toggle('open');
+        });
+      });
+
+      panel.classList.add('show');
+    }
+
+    cards.forEach((card) => {
+      card.addEventListener('click', () => {
+        const key = card.dataset.category;
+
+        if (currentCategory === key) {
+          card.classList.remove('active');
+          panel.classList.remove('show');
+          currentCategory = null;
+          return;
+        }
+
+        cards.forEach((c) => c.classList.remove('active'));
+        card.classList.add('active');
+        currentCategory = key;
+        renderCategory(key);
+      });
+    });
+
+    closeBtn.addEventListener('click', () => {
+      cards.forEach((c) => c.classList.remove('active'));
+      panel.classList.remove('show');
+      currentCategory = null;
+    });
+  </script>
 </body>
 </html>
