@@ -12,6 +12,7 @@
       --sub: #52525b;
       --border: #e4e4e7;
       --accent: #18181b;
+      --danger: #dc2626;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
@@ -49,6 +50,42 @@
       padding: 0.2rem 0.6rem;
       border-radius: 999px;
     }
+
+    /* 상단 공지 배너 (팝업 다시 열기용) */
+    .top-banner {
+      background: #18181b;
+      color: #ffffff;
+      font-size: 0.85rem;
+      padding: 0.65rem 0;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .top-banner:hover {
+      background: #27272a;
+    }
+    .top-banner-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .top-banner-tag {
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      margin-right: 0.45rem;
+      vertical-align: middle;
+    }
+    .top-banner-more {
+      font-size: 0.78rem;
+      color: #d4d4d8;
+      white-space: nowrap;
+      text-decoration: underline;
+    }
+
     .hero {
       padding: 2.5rem 0 1.5rem;
     }
@@ -206,11 +243,10 @@
     }
     .info-content {
       display: none;
-      padding: 0 1.1rem 1.1rem;
+      padding: 0.9rem 1.1rem 1.1rem;
       font-size: 0.9rem;
       color: var(--sub);
       border-top: 1px dashed var(--border);
-      padding-top: 0.9rem;
       background: #fcfcfd;
     }
     .info-item.open .info-content {
@@ -224,6 +260,113 @@
       color: var(--text);
       font-size: 0.85rem;
     }
+
+    /* 초기 팝업 배너 (모달) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.6);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      backdrop-filter: blur(2px);
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      background: var(--card);
+      width: 100%;
+      max-width: 500px;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      animation: modalPop 0.2s ease;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-head {
+      background: #18181b;
+      color: #ffffff;
+      padding: 1.2rem 1.4rem;
+    }
+    .modal-badge {
+      display: inline-block;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.5rem;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+    }
+    .modal-head h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+    .modal-body {
+      padding: 1.3rem 1.4rem;
+      font-size: 0.9rem;
+      color: var(--sub);
+    }
+    .modal-body ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 0.8rem;
+    }
+    .modal-body li {
+      background: #f8f9fa;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      color: var(--text);
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+    .modal-body li strong {
+      display: block;
+      margin-bottom: 0.2rem;
+      font-size: 0.88rem;
+    }
+    .modal-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.9rem 1.4rem;
+      background: #f4f4f5;
+      border-top: 1px solid var(--border);
+    }
+    .modal-btn-sub {
+      background: transparent;
+      border: none;
+      color: var(--sub);
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .modal-btn-sub:hover {
+      color: var(--text);
+    }
+    .modal-btn-close {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      padding: 0.45rem 1rem;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .modal-btn-close:hover {
+      background: #3f3f46;
+    }
   </style>
 </head>
 <body>
@@ -233,6 +376,17 @@
       <span class="badge">COSMETICS INFO</span>
     </div>
   </header>
+
+  <!-- 상단 공지 배너 -->
+  <div id="top-banner" class="top-banner">
+    <div class="wrap top-banner-inner">
+      <div>
+        <span class="top-banner-tag">FACT CHECK</span>
+        <span>EWG는 공인 기관이 아닙니다. 성분 등급표가 공포 마케팅인 이유</span>
+      </div>
+      <span class="top-banner-more">보기</span>
+    </div>
+  </div>
 
   <main class="wrap">
     <section class="hero">
@@ -272,7 +426,79 @@
     </section>
   </main>
 
+  <!-- 첫 진입 팝업 배너 -->
+  <div id="ewg-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ewg-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="modal-badge">FACT CHECK</span>
+        <h2 id="ewg-modal-title">EWG 등급을 믿으면 안 되는 이유</h2>
+      </div>
+      <div class="modal-body">
+        <p>EWG는 정부나 규제 기관이 아닌 <strong>미국 사설 비영리 단체</strong>입니다. 화해·글로우픽 등 국내 앱이 인용하는 주의 성분 기준은 공신력이 없습니다.</p>
+        <ul>
+          <li>
+            <strong>1. 신뢰성 없는 데이터베이스 (Skin Deep)</strong>
+            자료 수집·검증 방식과 과학적 근거가 모두 비판받고 있습니다. 심지어 존재하지 않는 화합물('폴리파라벤')을 분류할 만큼 관리가 부실합니다.
+          </li>
+          <li>
+            <strong>2. 반복된 오류와 비과학적 주장</strong>
+            백신 속 무해한 극미량 수은 화합물(티메로살)이 자폐증을 유발한다는 반백신 주장을 펼쳤고, 농약(Dirty Dozen)·선크림 조사 역시 근거 부족과 과장으로 지적받았습니다.
+          </li>
+          <li>
+            <strong>3. 공포 마케팅이 만든 역효과</strong>
+            안전하게 쓰이던 파라벤 같은 성분을 위험 물질로 몰아, 오히려 더 비싸고 검증이 덜 된 대체 물질을 쓰게 만든 대표적 사례입니다.
+          </li>
+        </ul>
+      </div>
+      <div class="modal-foot">
+        <button type="button" id="hide-today-btn" class="modal-btn-sub">오늘 하루 보지 않기</button>
+        <button type="button" id="close-modal-btn" class="modal-btn-close">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    /* ===== 초기 팝업 배너 제어 ===== */
+    const ewgModal = document.getElementById('ewg-modal');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const hideTodayBtn = document.getElementById('hide-today-btn');
+    const topBanner = document.getElementById('top-banner');
+    const HIDE_KEY = 'ewg_banner_hide_date';
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
+    function openModal() {
+      ewgModal.classList.add('open');
+    }
+
+    function closeModal() {
+      ewgModal.classList.remove('open');
+    }
+
+    // 오늘 하루 보지 않기를 누르지 않았으면 접속 시 자동 표시
+    if (localStorage.getItem(HIDE_KEY) !== getTodayStr()) {
+      openModal();
+    }
+
+    closeModalBtn.addEventListener('click', closeModal);
+
+    hideTodayBtn.addEventListener('click', () => {
+      localStorage.setItem(HIDE_KEY, getTodayStr());
+      closeModal();
+    });
+
+    // 배경 클릭 시 닫기
+    ewgModal.addEventListener('click', (e) => {
+      if (e.target === ewgModal) closeModal();
+    });
+
+    // 상단 배너 클릭 시 언제든 다시 열기
+    topBanner.addEventListener('click', openModal);
+
+    /* ===== 카테고리 및 아코디언 제어 ===== */
     const DATA = {
       helpful: {
         title: "도움이 되는 정보",
@@ -362,7 +588,6 @@
         </div>
       `).join('');
 
-      // 세부 항목 클릭 시 아코디언 토글
       infoList.querySelectorAll('.info-trigger').forEach((trigger) => {
         trigger.addEventListener('click', () => {
           trigger.parentElement.classList.toggle('open');
