@@ -395,6 +395,17 @@
     .modal-btn-close:hover {
       background: #3f3f46;
     }
+
+    /* 모바일: 클릭한 카드 바로 아래 패널 배치 */
+    @media (max-width: 768px) {
+      .cards {
+        grid-template-columns: 1fr;
+      }
+      .cards .info-panel {
+        grid-column: 1 / -1;
+        margin-bottom: 0.5rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -605,6 +616,7 @@
       }
     };
 
+    const cardsSection = document.querySelector('.cards');
     const cards = document.querySelectorAll('.card');
     const panel = document.getElementById('info-panel');
     const panelTitle = document.getElementById('panel-title');
@@ -612,6 +624,14 @@
     const closeBtn = document.getElementById('close-panel');
 
     let currentCategory = null;
+
+    function placePanel(card) {
+      if (window.innerWidth <= 768 && card) {
+        card.insertAdjacentElement('afterend', panel);
+      } else {
+        cardsSection.insertAdjacentElement('afterend', panel);
+      }
+    }
 
     function renderCategory(key) {
       const category = DATA[key];
@@ -654,6 +674,7 @@
         cards.forEach((c) => c.classList.remove('active'));
         card.classList.add('active');
         currentCategory = key;
+        placePanel(card);
         renderCategory(key);
       });
     });
@@ -662,6 +683,13 @@
       cards.forEach((c) => c.classList.remove('active'));
       panel.classList.remove('show');
       currentCategory = null;
+    });
+
+    window.addEventListener('resize', () => {
+      const activeCard = document.querySelector('.card.active');
+      if (activeCard && panel.classList.contains('show')) {
+        placePanel(activeCard);
+      }
     });
   </script>
 </body>
