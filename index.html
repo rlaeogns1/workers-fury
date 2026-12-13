@@ -57,7 +57,6 @@
       color: #ffffff;
       font-size: 0.85rem;
       padding: 0.65rem 0;
-      transition: background 0.15s ease;
     }
     .top-banner.hidden {
       display: none;
@@ -84,17 +83,17 @@
     .top-banner-actions {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
-      white-space: nowrap;
+      gap: 0.6rem;
+      flex-shrink: 0;
     }
     .top-banner-btn {
       background: transparent;
       border: none;
       font-family: inherit;
-      font-size: 0.78rem;
-      color: #d4d4d8;
+      font-size: 0.8rem;
+      color: #e4e4e7;
       cursor: pointer;
-      padding: 0.15rem 0.3rem;
+      padding: 0.15rem 0.25rem;
       text-decoration: underline;
     }
     .top-banner-btn:hover {
@@ -114,6 +113,7 @@
     .top-banner-close:hover {
       color: #ffffff;
     }
+
     .hero {
       padding: 2.5rem 0 1.5rem;
     }
@@ -405,7 +405,7 @@
     </div>
   </header>
 
- <!-- 상단 공지 배너 -->
+  <!-- 상단 공지 배너 -->
   <div id="top-banner" class="top-banner">
     <div class="wrap top-banner-inner">
       <div id="top-banner-text" class="top-banner-text">
@@ -489,11 +489,14 @@
   </div>
 
   <script>
-    /* ===== 초기 팝업 배너 제어 ===== */
+    /* ===== 초기 팝업 및 상단 배너 제어 ===== */
     const ewgModal = document.getElementById('ewg-modal');
     const closeModalBtn = document.getElementById('close-modal-btn');
     const hideTodayBtn = document.getElementById('hide-today-btn');
     const topBanner = document.getElementById('top-banner');
+    const topBannerText = document.getElementById('top-banner-text');
+    const topBannerOpenBtn = document.getElementById('top-banner-open');
+    const topBannerCloseBtn = document.getElementById('top-banner-close');
     const HIDE_KEY = 'ewg_banner_hide_date';
 
     function getTodayStr() {
@@ -509,7 +512,6 @@
       ewgModal.classList.remove('open');
     }
 
-    // 오늘 하루 보지 않기를 누르지 않았으면 접속 시 자동 표시
     if (localStorage.getItem(HIDE_KEY) !== getTodayStr()) {
       openModal();
     }
@@ -521,18 +523,15 @@
       closeModal();
     });
 
-    // 배경 클릭 시 닫기
     ewgModal.addEventListener('click', (e) => {
       if (e.target === ewgModal) closeModal();
     });
 
-    // 상단 배너 클릭 시 언제든 다시 열기
-    const topBannerText = document.getElementById('top-banner-text');
-    const topBannerOpenBtn = document.getElementById('top-banner-open');
-    const topBannerCloseBtn = document.getElementById('top-banner-close');
-
+    // 상단 배너 문구 또는 '보기' 클릭 시 팝업 열기
     topBannerText.addEventListener('click', openModal);
     topBannerOpenBtn.addEventListener('click', openModal);
+
+    // 상단 배너 '×' 클릭 시 상단 배너 숨기기
     topBannerCloseBtn.addEventListener('click', () => {
       topBanner.classList.add('hidden');
     });
@@ -562,6 +561,11 @@
       myth: {
         title: "올바르지 못하거나 과장된 정보",
         items: [
+          {
+            title: "EWG 인증 마크로 홍보하는 화장품을 걸러야 하는 이유",
+            body: "시중에는 EWG 인증 마크를 전면에 내세워 홍보하는 제품이 많지만, 이런 제품은 과감히 걸러도 무방합니다. EWG는 아무런 공신력도 없는 사설 민간 단체이며, 비영리 단체의 탈을 쓰고 유료 인증 마크로 수익을 챙기는 상업적 구조에 가깝습니다. 명색이 화장품 판매업체가 이런 마크를 쓰고 있다면 이유는 딱 둘 중 하나입니다. ① 실체를 알면서도 쓰고 있거나, ② 정말로 진실을 모르고 있거나. 어느 쪽이든 심각한 문제입니다.",
+            point: "팩트: 실체를 알면서 쓰는 것은 명백한 소비자 기만이며, 모르고 쓴다면 기본적인 전문성조차 없는 곳을 과연 '화장품 책임판매업체'라고 부를 수 있을지 의문입니다."
+          },
           {
             title: "'천연·유기농 화장품은 무조건 순하다'는 오해",
             body: "식물성 추출물과 천연 에센셜 오일(리모넨, 리날룰, 라벤더 오일 등)은 화학적으로 수십 가지 성분이 섞여 있어 오히려 알레르기성 접촉 피부염을 유발하는 주요 원인이 됩니다. 정제도가 높은 합성 성분이 민감성 피부에 더 안전한 경우가 많습니다.",
