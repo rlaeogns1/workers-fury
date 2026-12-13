@@ -52,22 +52,25 @@
     }
 
     /* 상단 공지 배너 (팝업 다시 열기용) */
+    /* 상단 공지 배너 */
     .top-banner {
       background: #18181b;
       color: #ffffff;
       font-size: 0.85rem;
       padding: 0.65rem 0;
-      cursor: pointer;
       transition: background 0.15s ease;
     }
-    .top-banner:hover {
-      background: #27272a;
+    .top-banner.hidden {
+      display: none;
     }
     .top-banner-inner {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 0.75rem;
+    }
+    .top-banner-text {
+      cursor: pointer;
     }
     .top-banner-tag {
       background: var(--danger);
@@ -79,13 +82,40 @@
       margin-right: 0.45rem;
       vertical-align: middle;
     }
-    .top-banner-more {
+    .top-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      white-space: nowrap;
+    }
+    .top-banner-btn {
+      background: transparent;
+      border: none;
+      font-family: inherit;
       font-size: 0.78rem;
       color: #d4d4d8;
-      white-space: nowrap;
+      cursor: pointer;
+      padding: 0.15rem 0.3rem;
       text-decoration: underline;
     }
-
+    .top-banner-btn:hover {
+      color: #ffffff;
+    }
+    .top-banner-close {
+      background: transparent;
+      border: 1px solid #3f3f46;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      color: #a1a1aa;
+      cursor: pointer;
+      padding: 0.15rem 0.45rem;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .top-banner-close:hover {
+      color: #ffffff;
+      border-color: #71717a;
+    }
     .hero {
       padding: 2.5rem 0 1.5rem;
     }
@@ -377,14 +407,17 @@
     </div>
   </header>
 
-  <!-- 상단 공지 배너 -->
+ <!-- 상단 공지 배너 -->
   <div id="top-banner" class="top-banner">
     <div class="wrap top-banner-inner">
-      <div>
+      <div id="top-banner-text" class="top-banner-text">
         <span class="top-banner-tag">FACT CHECK</span>
         <span>EWG는 공인 기관이 아닙니다. 성분 등급표가 공포 마케팅인 이유</span>
       </div>
-      <span class="top-banner-more">보기</span>
+      <div class="top-banner-actions">
+        <button type="button" id="top-banner-open" class="top-banner-btn">보기</button>
+        <button type="button" id="top-banner-close" class="top-banner-close">닫기</button>
+      </div>
     </div>
   </div>
 
@@ -496,7 +529,15 @@
     });
 
     // 상단 배너 클릭 시 언제든 다시 열기
-    topBanner.addEventListener('click', openModal);
+    const topBannerText = document.getElementById('top-banner-text');
+    const topBannerOpenBtn = document.getElementById('top-banner-open');
+    const topBannerCloseBtn = document.getElementById('top-banner-close');
+
+    topBannerText.addEventListener('click', openModal);
+    topBannerOpenBtn.addEventListener('click', openModal);
+    topBannerCloseBtn.addEventListener('click', () => {
+      topBanner.classList.add('hidden');
+    });
 
     /* ===== 카테고리 및 아코디언 제어 ===== */
     const DATA = {
