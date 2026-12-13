@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>workers-fury | 화장품 성분·정보 아카이브</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --card: #ffffff;
+      --text: #18181b;
+      --sub: #52525b;
+      --border: #e4e4e7;
+      --accent: #18181b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+    .badge {
+      font-size: 0.78rem;
+      color: var(--sub);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+    .hero {
+      padding: 2.5rem 0 1.5rem;
+    }
+    .hero h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.03em;
+    }
+    .hero p {
+      color: var(--sub);
+      font-size: 0.98rem;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-top: 1.25rem;
+      padding-bottom: 3rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem;
+    }
+    .cat {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: #f4f4f5;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      margin-bottom: 0.6rem;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 0.4rem;
+    }
+    .card p {
+      font-size: 0.9rem;
+      color: var(--sub);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <div class="logo">WORKERS-FURY</div>
+      <span class="badge">COSMETICS INFO</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>화장품 성분·제형 정보 정리</h1>
+      <p>원료별 특징, 피부 타입별 체크포인트, 전성분 읽는 기준을 축적합니다.</p>
+    </section>
+
+    <section class="cards">
+      <article class="card">
+        <span class="cat">성분 가이드</span>
+        <h2>레티놀·레티날 입문 시 자극 줄이는 법</h2>
+        <p>초기 사용 빈도 조절과 보습제 레이어링 순서를 정리합니다.</p>
+      </article>
+      <article class="card">
+        <span class="cat">선케어</span>
+        <h2>자외선 차단 지수와 PA 표기 기준</h2>
+        <p>SPF와 PA 등급이 의미하는 차이와 일상·야외 기준을 비교합니다.</p>
+      </article>
+      <article class="card">
+        <span class="cat">전성분</span>
+        <h2>전성분표 순서가 의미하는 함량 구조</h2>
+        <p>1% 초과 원료 표기 규칙과 후반부 원료를 볼 때 주의할 점입니다.</p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
