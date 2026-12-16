@@ -3,700 +3,1402 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>workers-fury | 화장품 성분·정보 아카이브</title>
+  <title>WORKERS FURY | 화장품 성분 · 팩트체크 아카이브</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.min.css" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            tossBg: '#F2F4F6',
+            tossDarkBg: '#101216',
+            tossCard: '#FFFFFF',
+            tossDarkCard: '#1B1F27',
+            factRed: '#F04452',
+            guideBlue: '#3182F6',
+          }
+        }
+      }
+    };
+  </script>
   <style>
     :root {
-      --bg: #f8f9fa;
-      --card: #ffffff;
-      --text: #18181b;
-      --sub: #52525b;
-      --border: #e4e4e7;
-      --accent: #18181b;
-      --danger: #dc2626;
+      --bg-page: #F2F4F6;
+      --bg-card: #FFFFFF;
+      --bg-sub: #F9FAFB;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --text-main: #191F28;
+      --text-sub: #4E5968;
+      --text-muted: #8B95A1;
+      --border-subtle: rgba(0, 0, 0, 0.06);
+      --cta-bg: #191F28;
+      --cta-text: #FFFFFF;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html.dark {
+      --bg-page: #101216;
+      --bg-card: #1B1F27;
+      --bg-sub: #232833;
+      --bg-header: rgba(27, 31, 39, 0.92);
+      --text-main: #F2F4F6;
+      --text-sub: #B0B8C1;
+      --text-muted: #8B95A1;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --cta-bg: #F2F4F6;
+      --cta-text: #191F28;
+    }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
-    header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 1rem 0;
+    .wf-card {
+      background-color: var(--bg-card);
+      border-radius: 18px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.2s ease;
     }
-    .wrap {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 0 1.25rem;
+    .wf-card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
     }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .wf-header {
+      background-color: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
     }
-    .logo {
-      font-weight: 800;
-      font-size: 1.1rem;
-      letter-spacing: -0.02em;
+    .wf-cta {
+      background-color: var(--cta-bg);
+      color: var(--cta-text);
     }
-    .badge {
-      font-size: 0.78rem;
-      color: var(--sub);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
-
-    /* 상단 공지 배너 */
-    .top-banner {
-      background: #18181b;
-      color: #ffffff;
-      font-size: 0.85rem;
-      padding: 0.65rem 0;
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
     }
-    .top-banner.hidden {
-      display: none;
-    }
-    .top-banner-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-    }
-    .top-banner-text {
-      cursor: pointer;
-    }
-    .top-banner-tag {
-      background: var(--danger);
-      color: #ffffff;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 0.15rem 0.45rem;
-      border-radius: 4px;
-      margin-right: 0.45rem;
-      vertical-align: middle;
-    }
-    .top-banner-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      flex-shrink: 0;
-    }
-    .top-banner-btn {
-      background: transparent;
-      border: none;
-      font-family: inherit;
-      font-size: 0.8rem;
-      color: #e4e4e7;
-      cursor: pointer;
-      padding: 0.15rem 0.25rem;
-      text-decoration: underline;
-    }
-    .top-banner-btn:hover {
-      color: #ffffff;
-    }
-    .top-banner-close {
-      background: transparent;
-      border: none;
-      font-family: inherit;
-      font-size: 1rem;
-      line-height: 1;
-      color: #a1a1aa;
-      cursor: pointer;
-      padding: 0.1rem 0.25rem;
-      transition: color 0.15s ease;
-    }
-    .top-banner-close:hover {
-      color: #ffffff;
-    }
-
-    .hero {
-      padding: 2.5rem 0 1.5rem;
-    }
-    .hero h1 {
-      font-size: 1.75rem;
-      font-weight: 800;
-      margin-bottom: 0.5rem;
-      letter-spacing: -0.03em;
-    }
-    .hero p {
-      color: var(--sub);
-      font-size: 0.98rem;
-    }
-
-    /* 상단 3개 카테고리 카드 */
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 1rem;
-      margin-top: 1.25rem;
-      padding-bottom: 1.5rem;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.2rem;
-      cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-      position: relative;
-    }
-    .card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.06);
-      border-color: #a1a1aa;
-    }
-    .card.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent);
-    }
-    .cat {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--accent);
-      background: #f4f4f5;
-      padding: 0.2rem 0.55rem;
-      border-radius: 6px;
-      margin-bottom: 0.6rem;
-    }
-    .card h2 {
-      font-size: 1.05rem;
-      margin-bottom: 0.4rem;
-    }
-    .card p {
-      font-size: 0.9rem;
-      color: var(--sub);
-      margin-bottom: 0.8rem;
-    }
-    .card-hint {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--sub);
-      transition: color 0.18s ease;
-    }
-    .card:hover .card-hint,
-    .card.active .card-hint {
-      color: var(--accent);
-    }
-
-    /* 하단 정보 출력 영역 */
-    .info-panel {
-      display: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.5rem;
-      margin-bottom: 3rem;
-      animation: fadeIn 0.2s ease;
-    }
-    .info-panel.show {
-      display: block;
-    }
-    .cards .info-panel {
-      grid-column: 1 / -1;
-      margin-bottom: 0.25rem;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 1.2rem;
-      padding-bottom: 0.8rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .panel-header h3 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      line-height: 1.35;
-    }
-    .close-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.35rem 0.75rem;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: background 0.15s ease;
-    }
-    .close-btn:hover {
-      background: #e4e4e7;
-    }
-
-    /* 아코디언 세부 정보 리스트 */
-    .info-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-    .info-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      transition: border-color 0.15s ease;
-    }
-    .info-item:hover {
-      border-color: #a1a1aa;
-    }
-    .info-trigger {
-      width: 100%;
-      background: var(--card);
-      border: none;
-      padding: 1rem 1.1rem;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      font-family: inherit;
-    }
-    .info-title {
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .info-arrow {
-      font-size: 0.85rem;
-      color: var(--sub);
-      flex-shrink: 0;
-      transition: transform 0.2s ease;
-    }
-    .info-item.open .info-arrow {
-      transform: rotate(180deg);
-    }
-    .info-content {
-      display: none;
-      padding: 0.9rem 1.1rem 1.1rem;
-      font-size: 0.9rem;
-      color: var(--sub);
-      border-top: 1px dashed var(--border);
-      background: #fcfcfd;
-    }
-    .info-item.open .info-content {
-      display: block;
-    }
-    .info-point {
-      margin-top: 0.6rem;
-      padding: 0.65rem 0.85rem;
-      background: #f4f4f5;
-      border-radius: 6px;
-      color: var(--text);
-      font-size: 0.85rem;
-    }
-
-    /* 초기 팝업 배너 (모달) */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(24, 24, 27, 0.6);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      backdrop-filter: blur(2px);
-    }
-    .modal-backdrop.open {
-      display: flex;
-    }
-    .modal-box {
-      background: var(--card);
-      width: 100%;
-      max-width: 500px;
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
-      animation: modalPop 0.2s ease;
-    }
-    @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.96) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .modal-head {
-      background: #18181b;
-      color: #ffffff;
-      padding: 1.2rem 1.4rem;
-    }
-    .modal-badge {
-      display: inline-block;
-      background: var(--danger);
-      color: #ffffff;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 0.18rem 0.5rem;
-      border-radius: 4px;
-      margin-bottom: 0.5rem;
-    }
-    .modal-head h2 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      line-height: 1.35;
-    }
-    .modal-body {
-      padding: 1.3rem 1.4rem;
-      font-size: 0.9rem;
-      color: var(--sub);
-    }
-    .modal-body ul {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      margin-top: 0.8rem;
-    }
-    .modal-body li {
-      background: #f8f9fa;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.75rem 0.9rem;
-      color: var(--text);
-      font-size: 0.86rem;
-      line-height: 1.5;
-    }
-    .modal-body li strong {
-      display: block;
-      margin-bottom: 0.2rem;
-      font-size: 0.88rem;
-    }
-    .modal-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0.9rem 1.4rem;
-      background: #f4f4f5;
-      border-top: 1px solid var(--border);
-    }
-    .modal-btn-sub {
-      background: transparent;
-      border: none;
-      color: var(--sub);
-      font-size: 0.82rem;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-    .modal-btn-sub:hover {
-      color: var(--text);
-    }
-    .modal-btn-close {
-      background: var(--accent);
-      color: #ffffff;
-      border: none;
-      padding: 0.45rem 1rem;
-      border-radius: 6px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .modal-btn-close:hover {
-      background: #3f3f46;
-    }
-
-    @media (max-width: 768px) {
-      .cards {
-        grid-template-columns: 1fr;
-      }
+    .live-dot {
+      animation: pulseDot 1.6s infinite ease-in-out;
     }
   </style>
 </head>
-<body>
-  <header>
-    <div class="wrap top">
-      <div class="logo">WORKERS FURY</div>
-      <span class="badge">COSMETICS INFO</span>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Fact-Check Alert Banner (Existing Site Feature) -->
+  <div id="topFactBanner" class="bg-[#191F28] dark:bg-[#232833] text-white text-[13px] px-4 py-2.5">
+    <div class="max-w-[1160px] mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#F04452] text-white shrink-0">FACT CHECK</span>
+        <span class="font-medium truncate">EWG는 공인 기관이 아닙니다. 성분 등급표가 공포 마케팅인 이유</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="openEwgModalBtn" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[12px] font-bold transition-colors">보기</button>
+        <button id="closeBannerBtn" class="w-6 h-6 rounded-lg hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white" aria-label="배너 닫기">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation Header -->
+  <header class="wf-header sticky top-0 z-40">
+    <div class="max-w-[1160px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button id="logoBtn" class="flex items-center gap-2.5 shrink-0 focus:outline-none group" aria-label="WORKERS FURY 홈">
+        <div class="w-9 h-9 rounded-xl bg-[#191F28] dark:bg-[#F2F4F6] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M9 3H15M10 3V8.4L5.2 16.5C4.5 17.7 5.3 19.2 6.7 19.2H17.3C18.7 19.2 19.5 17.7 18.8 16.5L14 8.4V3" class="stroke-white dark:stroke-[#191F28]" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7.5 14.5H16.5" class="stroke-[#F04452]" stroke-width="2.1" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="flex flex-col text-left leading-none">
+          <span class="font-extrabold text-[15px] tracking-tight">WORKERS FURY</span>
+          <span class="text-[11px] font-medium text-[var(--text-muted)] mt-0.5">COSMETICS INFO · 팩트체크</span>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1" id="desktopNav">
+        <button data-view="home" class="nav-link px-3.5 py-2 rounded-xl text-[14px] font-semibold transition-colors">홈</button>
+        <button data-view="factcheck" class="nav-link px-3.5 py-2 rounded-xl text-[14px] font-semibold transition-colors">팩트체크</button>
+        <button data-view="guide" class="nav-link px-3.5 py-2 rounded-xl text-[14px] font-semibold transition-colors">성분가이드</button>
+        <button data-view="basics" class="nav-link px-3.5 py-2 rounded-xl text-[14px] font-semibold transition-colors">기초상식</button>
+        <button data-view="community" class="nav-link px-3.5 py-2 rounded-xl text-[14px] font-semibold transition-colors">커뮤니티</button>
+        <button data-view="talk" class="nav-link px-3.5 py-2 rounded-xl text-[14px] font-semibold transition-colors">퓨리톡</button>
+        <button data-action="scroll-schedule" class="px-3.5 py-2 rounded-xl text-[14px] font-semibold text-[var(--text-sub)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors">케어일정</button>
+      </nav>
+
+      <!-- Right Utilities -->
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="https://github.com/rlaeogns1/workers-fury" target="_blank" rel="noopener noreferrer" title="GitHub 저장소" class="hidden sm:flex w-9 h-9 rounded-xl items-center justify-center text-[var(--text-sub)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"/></svg>
+        </a>
+        <button id="themeToggleBtn" aria-label="다크모드 전환" class="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--text-sub)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+          <span id="themeIcon" class="text-lg">🌙</span>
+        </button>
+        <button id="loginBtn" class="wf-cta px-4 py-2 rounded-xl text-[13px] font-semibold hover:opacity-90 transition-opacity">
+          로그인
+        </button>
+        <button id="mobileMenuBtn" class="md:hidden w-9 h-9 rounded-xl flex items-center justify-center text-[var(--text-main)] hover:bg-black/5 dark:hover:bg-white/10" aria-label="메뉴 열기">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-[var(--border-subtle)] px-4 py-3 bg-[var(--bg-card)]">
+      <div class="grid grid-cols-4 gap-1.5">
+        <button data-view="home" class="mobile-nav-link py-2 rounded-xl text-[13px] font-semibold text-center">홈</button>
+        <button data-view="factcheck" class="mobile-nav-link py-2 rounded-xl text-[13px] font-semibold text-center">팩트체크</button>
+        <button data-view="guide" class="mobile-nav-link py-2 rounded-xl text-[13px] font-semibold text-center">성분가이드</button>
+        <button data-view="basics" class="mobile-nav-link py-2 rounded-xl text-[13px] font-semibold text-center">기초상식</button>
+        <button data-view="community" class="mobile-nav-link py-2 rounded-xl text-[13px] font-semibold text-center">커뮤니티</button>
+        <button data-view="talk" class="mobile-nav-link py-2 rounded-xl text-[13px] font-semibold text-center">퓨리톡</button>
+        <button data-action="scroll-schedule" class="py-2 rounded-xl text-[13px] font-semibold text-center text-[var(--text-sub)]">케어일정</button>
+      </div>
     </div>
   </header>
 
-  <!-- 상단 공지 배너 -->
-  <div id="top-banner" class="top-banner">
-    <div class="wrap top-banner-inner">
-      <div id="top-banner-text" class="top-banner-text">
-        <span class="top-banner-tag">FACT CHECK</span>
-        <span>EWG는 공인 기관이 아닙니다. 성분 등급표가 공포 마케팅인 이유</span>
-      </div>
-      <div class="top-banner-actions">
-        <button type="button" id="top-banner-open" class="top-banner-btn">보기</button>
-        <button type="button" id="top-banner-close" class="top-banner-close" aria-label="배너 닫기">&times;</button>
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-[1160px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ==================== VIEW: HOME ==================== -->
+    <div id="view-home" class="space-y-6">
+
+      <!-- 1. 오늘의 화장품 정보 & 자외선 요약 바 (mirrors letsgetitstock status bar) -->
+      <section class="wf-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="text-[14px] font-bold">2026.12.16 (수)</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold bg-[#E8F3FF] text-[#1B64DA] dark:bg-blue-500/20 dark:text-blue-300">
+            <span class="w-2 h-2 rounded-full bg-[#3182F6]"></span>
+            화장품 정보 전달
+          </span>
+          <span class="text-[13px] text-[var(--text-sub)]">도움이 되는 정보 · 과장 광고 팩트체크 아카이브</span>
+        </div>
+        <div class="flex items-center gap-4 text-[13px]">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
+            <span class="font-semibold text-[var(--text-sub)]">팩트체크 검증중</span>
+          </div>
+          <div class="h-3.5 w-[1px] bg-[var(--border-subtle)]"></div>
+          <div class="flex items-center gap-1.5 tabular-nums">
+            <span class="text-[var(--text-muted)]">오늘 자외선</span>
+            <span class="font-bold">UV 2 (낮음)</span>
+            <span class="text-[#3182F6] font-semibold text-[12px]">UVA 차단 필수</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 오늘의 화장품 오해 투표 위젯 (mirrors 개미심리지수) -->
+      <section class="wf-card p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-[17px] font-bold tracking-tight">내가 가장 믿었던 화장품 속설은?</h2>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FCE7F3] text-[#DB2777] dark:bg-pink-500/20 dark:text-pink-300">실시간 투표</span>
+            </div>
+            <p class="text-[13px] text-[var(--text-muted)] mt-0.5">가장 충격적이었거나 나도 모르게 믿고 있던 잘못된 상식을 골라보세요.</p>
+          </div>
+          <div class="text-[12px] text-[var(--text-muted)] tabular-nums">
+            총 <span id="mythPollTotal" class="font-bold text-[var(--text-main)]">1,428</span>명 참여
+          </div>
+        </div>
+        <div id="mythPollGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+      </section>
+
+      <!-- 3. 잘못된 상식 바로잡기 (FACT CHECK) - 4열 카드 캐러셀 (mirrors 주식 예상가) -->
+      <section class="space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-[19px] font-bold tracking-tight">잘못된 상식 바로잡기</h2>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#FFEAEA] text-[#F04452] dark:bg-red-500/20 dark:text-red-300">FACT CHECK</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="factPrevBtn" class="w-8 h-8 rounded-full wf-card flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10" aria-label="이전 팩트체크">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button id="factNextBtn" class="w-8 h-8 rounded-full wf-card flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10" aria-label="다음 팩트체크">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="factCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        <div id="factDots" class="flex justify-center gap-1.5 pt-1"></div>
+      </section>
+
+      <!-- 4. 핵심 성분 가이드 & 기초 상식 (GUIDE · BASICS) - 4열 카드 캐러셀 (mirrors 주요 시세) -->
+      <section class="space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <h2 class="text-[19px] font-bold tracking-tight">성분 가이드 &amp; 기초 상식</h2>
+            <span class="text-[12px] text-[var(--text-muted)]">GUIDE · BASICS 핵심 요약</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="guidePrevBtn" class="w-8 h-8 rounded-full wf-card flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10" aria-label="이전 가이드">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button id="guideNextBtn" class="w-8 h-8 rounded-full wf-card flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10" aria-label="다음 가이드">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="guideCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        <div id="guideDots" class="flex justify-center gap-1.5 pt-1"></div>
+      </section>
+
+      <!-- 5. 커뮤니티 (2열 분할 카드 - mirrors letsgetitstock community split) -->
+      <section class="space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[19px] font-bold tracking-tight">커뮤니티 · 제보</h2>
+          <button data-view="community" class="text-[13px] font-semibold text-[var(--text-sub)] hover:text-[var(--text-main)] flex items-center gap-0.5">
+            전체 보기
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="wf-card p-5">
+            <div class="flex items-center gap-2 mb-3.5">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#E8F3FF] text-[#1B64DA] dark:bg-blue-500/20 dark:text-blue-300">NEW</span>
+              <h3 class="text-[15px] font-bold">지금 올라온 피부·성분 이야기</h3>
+            </div>
+            <div id="homeRecentPosts" class="divide-y divide-[var(--border-subtle)]"></div>
+          </div>
+          <div class="wf-card p-5">
+            <div class="flex items-center gap-2 mb-3.5">
+              <span class="text-base">🔥</span>
+              <h3 class="text-[15px] font-bold">많이 공감받은 팩트체크 토론</h3>
+            </div>
+            <div id="homePopularPosts" class="divide-y divide-[var(--border-subtle)]"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. 스킨케어 루틴 & 점검 일정 (#schedule - 2단 분할 캘린더 위젯) -->
+      <section id="schedule" class="space-y-3.5 scroll-mt-20">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-[19px] font-bold tracking-tight">스킨케어 · 성분 점검 캘린더</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <button data-cat="fact" class="sched-filter active px-3 py-1.5 rounded-full text-[12px] font-bold bg-[#FFEAEA] text-[#F04452] border border-red-200 dark:bg-red-500/20 dark:text-red-300 dark:border-red-500/30">✓ 팩트체크</button>
+            <button data-cat="routine" class="sched-filter active px-3 py-1.5 rounded-full text-[12px] font-bold bg-[#E8F3FF] text-[#1B64DA] border border-blue-200 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/30">✓ 액티브 루틴</button>
+            <button data-cat="pao" class="sched-filter active px-3 py-1.5 rounded-full text-[12px] font-bold bg-[#E8F8F0] text-[#059669] border border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30">✓ 사용기한/상식</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="wf-card p-5 lg:col-span-7">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-[16px] font-bold">2026년 12월</span>
+              <button id="calTodayBtn" class="px-2.5 py-1 rounded-lg text-[12px] font-semibold bg-black/5 dark:bg-white/10 hover:opacity-80">오늘</button>
+            </div>
+            <div class="grid grid-cols-7 text-center text-[12px] font-semibold text-[var(--text-muted)] pb-2">
+              <span class="text-factRed">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="text-guideBlue">토</span>
+            </div>
+            <div id="homeCalendarGrid" class="grid grid-cols-7 gap-1"></div>
+          </div>
+          <div class="wf-card p-5 lg:col-span-5 flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+              <h3 id="selectedCalDateLabel" class="text-[16px] font-bold">12월 16일 (수) 케어 노트</h3>
+              <span id="selectedCalCount" class="text-[12px] font-semibold text-[var(--text-muted)]">0건</span>
+            </div>
+            <div id="selectedCalEvents" class="flex-1 py-3 space-y-2.5 overflow-y-auto max-h-[360px]"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW: FACT CHECK (팩트체크 전체) ==================== -->
+    <div id="view-factcheck" class="hidden space-y-6">
+      <section class="wf-card p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#FFEAEA] text-[#F04452]">FACT CHECK</span>
+            <h1 class="text-[22px] font-extrabold tracking-tight mt-1.5">올바르지 못하거나 과장된 정보 바로잡기</h1>
+            <p class="text-[13px] text-[var(--text-muted)] mt-0.5">피부에 대한 소비자들의 잘못된 상식과 공포 마케팅을 과학적 근거로 바로잡습니다.</p>
+          </div>
+          <input id="factSearchInput" type="text" placeholder="키워드 검색 (예: EWG, 모공, 콜라겐)" class="px-3.5 py-2 rounded-xl text-[13px] bg-[var(--bg-sub)] border border-[var(--border-subtle)] w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-red-400" />
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div id="factFullList" class="lg:col-span-8 space-y-3"></div>
+        <aside class="lg:col-span-4 space-y-4">
+          <div class="wf-card p-5">
+            <h2 class="text-[16px] font-bold mb-3.5">가장 많이 속는 화장품 오해 TOP5</h2>
+            <div id="topMythsList" class="space-y-2.5"></div>
+          </div>
+        </aside>
       </div>
     </div>
-  </div>
 
-  <main class="wrap">
-    <section class="hero">
-      <h1>화장품 정보 전달</h1>
-      <p>도움이 되는 정보, 올바르지 못하거나 과장된 정보, 각종 상식들이 업로드됩니다.</p>
-    </section>
+    <!-- ==================== VIEW: GUIDE (성분가이드 + 전성분 1% 분석기) ==================== -->
+    <div id="view-guide" class="hidden space-y-6">
+      <section class="wf-card p-6 space-y-4">
+        <div>
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#E8F3FF] text-[#1B64DA]">GUIDE · LAB</span>
+          <h1 class="text-[22px] font-extrabold tracking-tight mt-1.5">도움이 되는 성분 가이드 &amp; 전성분 1% 판독기</h1>
+          <p class="text-[13px] text-[var(--text-muted)] mt-0.5">전성분표를 붙여넣으면 '1% 법칙' 기준점과 주의해야 할 천연 에센셜 오일/향료 성분을 자동으로 짚어드립니다.</p>
+        </div>
+        <div class="space-y-3">
+          <textarea id="ingAnalyzerInput" rows="3" placeholder="예: 정제수, 글리세린, 부틸렌글라이콜, 세라마이드NP, 콜레스테롤, 스테아릭애씨드, 1,2-헥산다이올, 카보머, 라벤더오일, 리모넨, 병풀추출물" class="w-full px-4 py-3 rounded-2xl text-[13.5px] bg-[var(--bg-sub)] border border-[var(--border-subtle)] focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-2">
+              <button id="analyzeIngBtn" class="wf-cta px-4 py-2 rounded-xl text-[13px] font-bold">전성분 분석하기</button>
+              <button id="sampleIngBtn" class="px-3.5 py-2 rounded-xl text-[13px] font-semibold bg-[var(--bg-sub)] border border-[var(--border-subtle)] hover:opacity-80">샘플 불러오기</button>
+            </div>
+            <span class="text-[12px] text-[var(--text-muted)]">1% 기준점(방부제·점증제) 및 알레르기 유발 향료 탐지</span>
+          </div>
+          <div id="ingAnalyzerResult" class="hidden p-4 rounded-2xl bg-[var(--bg-sub)] border border-[var(--border-subtle)] space-y-2.5 text-[13px]"></div>
+        </div>
+      </section>
 
-    <section class="cards">
-      <article class="card" data-category="helpful">
-        <span class="cat">GUIDE</span>
-        <h2>도움이 되는 정보</h2>
-        <p>피부에 도움이 되는 정보가 업로드되는 공간입니다.</p>
-        <div class="card-hint">클릭해서 정보 보기 →</div>
-      </article>
+      <div id="guideFullList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </div>
 
-      <article class="card" data-category="myth">
-        <span class="cat">FACT CHECK</span>
-        <h2>올바르지 못하거나 과장된 정보</h2>
-        <p>피부에 대한 소비자들의 잘못된 정보를 바로잡는 공간입니다.</p>
-        <div class="card-hint">클릭해서 정보 보기 →</div>
-      </article>
+    <!-- ==================== VIEW: BASICS (기초상식 + 분자량 차트 + PAO 계산기) ==================== -->
+    <div id="view-basics" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 분자량 비교 차트 (mirrors 공모주 성적표 차트 위젯) -->
+        <section class="wf-card p-5 sm:p-6 lg:col-span-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#E8F8F0] text-[#059669]">500 DALTON RULE</span>
+              <h2 class="text-[18px] font-extrabold mt-1">왜 바르는 콜라겐은 진피까지 못 갈까?</h2>
+            </div>
+            <span class="text-[12px] text-[var(--text-muted)]">로그 스케일 분자량 비교 (Dalton)</span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="daltonChartCanvas"></canvas>
+          </div>
+          <p class="text-[12.5px] text-[var(--text-sub)] mt-3">피부 각질층을 통과하기 쉬운 기준은 약 <strong>500 Da 이하</strong>입니다. 일반 콜라겐(약 300,000 Da)은 물론 저분자 콜라겐도 진피 콜라겐을 직접 대체하지 못하며, 표면 보습제 역할로 보는 것이 정확합니다.</p>
+        </section>
 
-      <article class="card" data-category="basics">
-        <span class="cat">BASICS</span>
-        <h2>각종 상식</h2>
-        <p>알면 좋은 정보가 업로드되는 공간입니다.</p>
-        <div class="card-hint">클릭해서 정보 보기 →</div>
-      </article>
-    </section>
-
-    <section id="info-panel" class="info-panel">
-      <div class="panel-header">
-        <h3 id="panel-title"></h3>
-        <button type="button" id="close-panel" class="close-btn">닫기</button>
+        <!-- PAO 개봉 후 사용기한 계산기 -->
+        <section class="wf-card p-5 sm:p-6 lg:col-span-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#FFF3E0] text-[#D97706]">PAO CALCULATOR</span>
+            <h2 class="text-[18px] font-extrabold">개봉 후 사용기한(PAO) 계산기</h2>
+            <p class="text-[13px] text-[var(--text-muted)]">제품 뒷면 뚜껑 열린 단지 아이콘(`6M`, `12M`) 기준으로 교체 시기를 확인하세요.</p>
+            <div class="space-y-2.5 pt-1">
+              <label class="block text-[12px] font-bold text-[var(--text-sub)]">제품 개봉일</label>
+              <input id="paoOpenDate" type="date" value="2026-10-01" class="w-full px-3.5 py-2.5 rounded-xl text-[13.5px] bg-[var(--bg-sub)] border border-[var(--border-subtle)]" />
+              <label class="block text-[12px] font-bold text-[var(--text-sub)]">PAO 표기 기간</label>
+              <select id="paoMonths" class="w-full px-3.5 py-2.5 rounded-xl text-[13.5px] bg-[var(--bg-sub)] border border-[var(--border-subtle)]">
+                <option value="3">3M (순수 비타민C · 레티놀 등 산화 주의)</option>
+                <option value="6" selected>6M (일반 에센스 · 선크림)</option>
+                <option value="12">12M (토너 · 크림 · 클렌저)</option>
+              </select>
+            </div>
+          </div>
+          <div id="paoResultBox" class="p-4 rounded-2xl bg-[var(--bg-sub)] border border-[var(--border-subtle)] space-y-1"></div>
+        </section>
       </div>
-      <div id="info-list" class="info-list"></div>
-    </section>
+
+      <div id="basicsFullList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </div>
+
+    <!-- ==================== VIEW: COMMUNITY ==================== -->
+    <div id="view-community" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-[22px] font-extrabold tracking-tight">커뮤니티 · 팩트체크 제보</h1>
+          <p class="text-[13px] text-[var(--text-muted)] mt-0.5">과장 광고 제보, 전성분 질문, 내 피부 루틴 경험을 나눠보세요.</p>
+        </div>
+        <button id="openWritePostBtn" class="wf-cta px-4 py-2.5 rounded-xl text-[13px] font-bold flex items-center gap-1.5">
+          <span>✏️</span> 새 글 작성
+        </button>
+      </div>
+      <div class="wf-card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex gap-1.5">
+          <button data-commtab="all" class="comm-tab px-3 py-1.5 rounded-xl text-[13px] font-bold bg-black/10 dark:bg-white/15">전체글</button>
+          <button data-commtab="report" class="comm-tab px-3 py-1.5 rounded-xl text-[13px] font-semibold text-[var(--text-sub)]">🚨 과장광고 제보</button>
+          <button data-commtab="qna" class="comm-tab px-3 py-1.5 rounded-xl text-[13px] font-semibold text-[var(--text-sub)]">🧪 성분 질문</button>
+          <button data-commtab="review" class="comm-tab px-3 py-1.5 rounded-xl text-[13px] font-semibold text-[var(--text-sub)]">🧴 루틴 후기</button>
+        </div>
+        <input id="communitySearchInput" type="text" placeholder="제목, 작성자 검색..." class="px-3.5 py-2 rounded-xl text-[13px] bg-[var(--bg-sub)] border border-[var(--border-subtle)] focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-60" />
+      </div>
+      <div id="communityFullList" class="wf-card divide-y divide-[var(--border-subtle)]"></div>
+    </div>
+
+    <!-- ==================== VIEW: TALK (퓨리톡) ==================== -->
+    <div id="view-talk" class="hidden space-y-5">
+      <div class="wf-card p-5 flex items-center justify-between">
+        <div>
+          <h1 class="text-[20px] font-extrabold flex items-center gap-2">⚡ 퓨리톡 <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span></h1>
+          <p class="text-[13px] text-[var(--text-muted)] mt-0.5">전성분 한줄 질문 · 오늘의 피부 고민 실시간 소통</p>
+        </div>
+        <span class="text-[12px] font-semibold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">실시간 아카이브</span>
+      </div>
+      <div class="wf-card p-5 space-y-4">
+        <form id="talkForm" class="flex gap-2">
+          <input id="talkInput" type="text" maxlength="160" placeholder="궁금한 성분이나 화장품 속설을 한 줄로 남겨보세요..." class="flex-1 px-4 py-2.5 rounded-xl text-[14px] bg-[var(--bg-sub)] border border-[var(--border-subtle)] focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button type="submit" class="wf-cta px-5 py-2.5 rounded-xl text-[13px] font-bold shrink-0">등록</button>
+        </form>
+        <div id="talkFeedList" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+
   </main>
 
-  <!-- 첫 진입 팝업 배너 -->
-  <div id="ewg-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ewg-modal-title">
-    <div class="modal-box">
-      <div class="modal-head">
-        <span class="modal-badge">FACT CHECK</span>
-        <h2 id="ewg-modal-title">EWG 등급을 믿으면 안 되는 이유</h2>
+  <!-- Footer -->
+  <footer class="border-t border-[var(--border-subtle)] bg-[var(--bg-card)] mt-12">
+    <div class="max-w-[1160px] mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row justify-between gap-6 text-[12px] text-[var(--text-muted)]">
+      <div class="space-y-1.5">
+        <div class="font-extrabold text-[14px] text-[var(--text-main)]">WORKERS FURY · 화장품 성분·정보 아카이브</div>
+        <p>본 사이트의 정보는 화장품 과학 및 일반 상식 기반의 참고용 자료이며, 피부 질환의 의학적 진단·치료는 피부과 전문의와 상담하시기 바랍니다.</p>
+        <p>GitHub: <a href="https://github.com/rlaeogns1/workers-fury" target="_blank" rel="noopener noreferrer" class="font-semibold text-[var(--text-sub)] hover:underline">github.com/rlaeogns1/workers-fury</a></p>
       </div>
-      <div class="modal-body">
-        <p>EWG는 정부나 규제 기관이 아닌 <strong>미국 사설 비영리 단체</strong>입니다. 화해·글로우픽 등 국내 앱이 인용하는 주의 성분 기준은 공신력이 없습니다.</p>
-        <ul>
-          <li>
-            <strong>1. 신뢰성 없는 데이터베이스 (Skin Deep)</strong>
-            자료 수집·검증 방식과 과학적 근거가 모두 비판받고 있습니다. 심지어 존재하지 않는 화합물('폴리파라벤')을 분류할 만큼 관리가 부실합니다.
-          </li>
-          <li>
-            <strong>2. 반복된 오류와 비과학적 주장</strong>
-            백신 속 무해한 극미량 수은 화합물(티메로살)이 자폐증을 유발한다는 반백신 주장을 펼쳤고, 농약(Dirty Dozen)·선크림 조사 역시 근거 부족과 과장으로 지적받았습니다.
-          </li>
-          <li>
-            <strong>3. 공포 마케팅이 만든 역효과</strong>
-            안전하게 쓰이던 파라벤 같은 성분을 위험 물질로 몰아, 오히려 더 비싸고 검증이 덜 된 대체 물질을 쓰게 만든 대표적 사례입니다.
-          </li>
-        </ul>
-      </div>
-      <div class="modal-foot">
-        <button type="button" id="hide-today-btn" class="modal-btn-sub">오늘 하루 보지 않기</button>
-        <button type="button" id="close-modal-btn" class="modal-btn-close">닫기</button>
+      <div class="flex flex-wrap gap-4 items-start font-semibold text-[var(--text-sub)]">
+        <button data-view="home" class="hover:underline">홈</button>
+        <button data-view="factcheck" class="hover:underline">팩트체크</button>
+        <button data-view="guide" class="hover:underline">성분가이드</button>
+        <button data-view="basics" class="hover:underline">기초상식</button>
+        <button data-view="community" class="hover:underline">커뮤니티</button>
       </div>
     </div>
+  </footer>
+
+  <!-- Floating Notification Button -->
+  <button id="floatingNotifyBtn" class="fixed bottom-5 right-5 z-40 wf-cta px-4 py-3 rounded-full shadow-lg flex items-center gap-2 text-[13px] font-bold hover:scale-105 transition-transform">
+    <span>🔔</span>
+    <span>새 팩트체크 알림</span>
+  </button>
+
+  <!-- Modal Backdrop -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="modalContent" class="wf-card w-full max-w-xl p-6 max-h-[85vh] overflow-y-auto relative shadow-2xl"></div>
   </div>
 
-  <script>
-    /* ===== 초기 팝업 및 상단 배너 제어 ===== */
-    const ewgModal = document.getElementById('ewg-modal');
-    const closeModalBtn = document.getElementById('close-modal-btn');
-    const hideTodayBtn = document.getElementById('hide-today-btn');
-    const topBanner = document.getElementById('top-banner');
-    const topBannerText = document.getElementById('top-banner-text');
-    const topBannerOpenBtn = document.getElementById('top-banner-open');
-    const topBannerCloseBtn = document.getElementById('top-banner-close');
-    const HIDE_KEY = 'ewg_banner_hide_date';
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-20 right-5 z-50 space-y-2 pointer-events-none"></div>
 
-    function getTodayStr() {
-      const d = new Date();
-      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  <script>
+    // ==================== STATE & COSMETICS ARCHIVE DATA ====================
+    const state = {
+      currentView: 'home',
+      darkMode: false,
+      user: null,
+      factPage: 0,
+      guidePage: 0,
+      selectedCalDay: 16,
+      userMythVote: null,
+      commTab: 'all',
+      commSearch: '',
+      factSearch: '',
+      schedFilters: { fact: true, routine: true, pao: true },
+
+      mythPoll: [
+        { id: 'ewg', emoji: '🟢', label: 'EWG 그린 = 안전', count: 462 },
+        { id: 'natural', emoji: '🌿', label: '천연 = 무조건 순함', count: 384 },
+        { id: 'pore', emoji: '🧊', label: '찬물로 모공 닫기', count: 298 },
+        { id: 'collagen', emoji: '🧬', label: '바르는 콜라겐 흡수', count: 186 },
+        { id: 'price', emoji: '💎', label: '비쌀수록 좋은 성분', count: 98 },
+      ],
+
+      // Existing Workers Fury Fact-Check Items + Extended Myths
+      factChecks: [
+        {
+          id: 'ewg-mark',
+          title: 'EWG 인증·등급표는 공신력이 있다?',
+          verdict: '❌ 거짓 (공포 마케팅)',
+          shortFact: 'EWG는 정부 기관이 아닌 사설 민간 단체이며, 유료 인증 마크를 판매합니다.',
+          summary: '화해·글로우픽 등에서 인용하는 EWG 등급은 과학적 안전 기준이 아닙니다. 존재하지 않는 화합물(폴리파라벤)을 분류할 정도로 DB 관리가 부실하며, 파라벤 같은 안전한 방부제를 위험 물질로 몰아 검증이 덜 된 대체 물질 사용을 부추겼습니다.',
+          checkpoint: 'EWG 등급 대신 식약처 고시 기준과 내 피부에 맞는 전성분 배합을 확인하세요.',
+          score: 96
+        },
+        {
+          id: 'natural-mild',
+          title: '천연·유기농 화장품은 무조건 순하다?',
+          verdict: '❌ 거짓 (알레르기 주의)',
+          shortFact: '식물 추출물·에센셜 오일은 수십 가지 화합물이 섞여 접촉 피부염의 주원인이 됩니다.',
+          summary: '라벤더 오일, 리모넨, 리날룰 등 천연 에센셜 오일은 대표적인 알레르기 유발 물질입니다. 오히려 고도로 정제된 합성 성분이 불순물이 적어 민감성 피부에 훨씬 안전한 경우가 많습니다.',
+          checkpoint: '천연 여부보다 알레르기 유발 착향제 및 에센셜 오일 배제 여부를 확인하세요.',
+          score: 89
+        },
+        {
+          id: 'pore-close',
+          title: '화장품·찬물로 열린 모공을 닫을 수 있다?',
+          verdict: '❌ 거짓 (일시적 착시)',
+          shortFact: '모공에는 근육이 없어 물리적으로 여닫을 수 없습니다.',
+          summary: '알코올이나 멘톨이 들어간 수렴 화장품, 차가운 물 세안으로 모공이 조여지는 느낌은 일시적인 혈관 수축 및 증발 착시일 뿐입니다. 모공이 넓어지는 근본 원인은 과잉 피지와 탄력 저하입니다.',
+          checkpoint: 'BHA(살리실릭애씨드)로 피지를 조절하고 선크림·레티놀로 탄력을 유지하세요.',
+          score: 85
+        },
+        {
+          id: 'collagen-absorb',
+          title: '바르는 콜라겐이 진피까지 채워준다?',
+          verdict: '❌ 거짓 (분자량 한계)',
+          shortFact: '일반 콜라겐은 약 30만 달톤으로 각질층(500달톤 법칙)을 통과하기 어렵습니다.',
+          summary: '피부 각질층을 통과하기 쉬운 분자량 기준은 500달톤 이하입니다. 저분자 콜라겐 역시 진피층의 내인성 콜라겐을 직접 대체하지는 못합니다.',
+          checkpoint: '바르는 콜라겐은 탄력 재생보다 표면 수분 증발을 막는 훌륭한 보습제로 이해하세요.',
+          score: 82
+        },
+        {
+          id: 'paraben-free',
+          title: '무파라벤·방부제 프리 제품이 더 안전하다?',
+          verdict: '⚠️ 주의 (역효과 사례)',
+          shortFact: '파라벤 배제 후 대체한 방부제(MI/CMIT 등)가 더 큰 알레르기를 일으킨 사례가 많습니다.',
+          summary: '화장품이 미생물·곰팡이에 오염되면 피부에 훨씬 치명적입니다. 파라벤은 오랜 기간 안전성이 검증된 저자극 보존제 중 하나입니다.',
+          checkpoint: '무방부제 문구보다 적정 보존 시스템과 6개월 이내 신선한 사용이 중요합니다.',
+          score: 74
+        },
+        {
+          id: 'expensive-better',
+          title: '고가의 백화점 화장품이 성분도 월등하다?',
+          verdict: '❌ 거짓 (마케팅 비용)',
+          shortFact: '화장품 원료 단가보다 브랜드 마케팅·패키지 비용 비중이 훨씬 큽니다.',
+          summary: '세라마이드, 나이아신아마이드, 레티놀 같은 핵심 유효 성분의 효능은 가격에 비례하지 않습니다. 중요한 것은 유효 농도와 안정적인 제형 설계입니다.',
+          checkpoint: '가격표 대신 전성분표 1% 기준선 위쪽에 어떤 보습·유효 성분이 있는지 보세요.',
+          score: 79
+        },
+        {
+          id: 'silicone-clog',
+          title: '실리콘(디메치콘)은 모공을 막고 트러블을 유발한다?',
+          verdict: '❌ 오해 (일반화 오류)',
+          shortFact: '화장품용 실리콘 오일은 분자 구조상 통기성이 있어 모공을 질식시키지 않습니다.',
+          summary: '디메치콘, 사이클로펜타실록산 등은 피부 위에 얇고 매끄러운 보호막을 형성해 수분 손실을 막아주는 안전한 성분입니다. 트러블의 주범은 대개 세안 잔여물이나 다른 유분 성분입니다.',
+          checkpoint: '실리콘 자체를 기피하기보다 본인 피부 유분감에 맞는 제형인지 테스트하세요.',
+          score: 71
+        },
+        {
+          id: 'indoor-sunscreen',
+          title: '실내나 흐린 날에는 선크림을 안 발라도 된다?',
+          verdict: '⚠️ 반만 맞음 (UVA 투과)',
+          shortFact: '구름과 유리창을 투과하는 UVA는 노화와 색소침착을 유발합니다.',
+          summary: '화상(UVB)은 유리창에 대부분 차단되지만, 진피층까지 도달해 주름·기미를 만드는 UVA는 창문을 통과합니다.',
+          checkpoint: '창가 자리에서 오래 일한다면 SPF30 / PA+++ 이상 제품을 적정량 바르세요.',
+          score: 76
+        }
+      ],
+
+      // Existing Workers Fury GUIDE + BASICS Items
+      guidesAndBasics: [
+        {
+          id: 'barrier-311',
+          tag: 'GUIDE',
+          title: '장벽 회복 3:1:1 지질 조합',
+          metric: '세라 · 콜레스테롤 · 지방산',
+          desc: '세라마이드 단일 고함량보다 세포 간 지질 3요소가 함께 배합될 때 장벽 회복 효율이 높습니다.',
+          detail: '각질층 세포 간 지질은 세라마이드, 콜레스테롤, 유리지방산으로 구성됩니다. 보습제 전성분표에 세라마이드NP, 콜레스테롤, 스테아릭애씨드/팔미틱애씨드가 함께 들어있는지 확인해 보세요.'
+        },
+        {
+          id: 'retinol-start',
+          tag: 'GUIDE',
+          title: '레티놀 입문 자극 줄이기',
+          metric: '완전 건조 후 주 2~3회',
+          desc: '세안 직후 젖은 피부에 바르면 흡수율이 급상승해 홍반·각질(레티니제이션)이 심해집니다.',
+          detail: '물기를 완전히 말린 상태에서 쌀알 크기만큼 소량 도포하세요. 자극이 느껴진다면 보습제를 먼저 바른 뒤 레티놀을 얹는 버퍼링(샌드위치) 방식이 효과적입니다.'
+        },
+        {
+          id: 'sunscreen-2mg',
+          tag: 'GUIDE',
+          title: '자외선 차단제 적정 도포량',
+          metric: '1cm²당 2mg (두 마디)',
+          desc: '권장량보다 얇게 바르면 표기된 SPF/PA 차단 지수가 지수함수적으로 급락합니다.',
+          detail: '성인 얼굴 전체 기준 약 0.8~1g(검지·중지 두 마디 분량)이 필요합니다. 한 번에 바르기 부담스럽다면 얇게 2회 나누어 레이어링하는 것을 권장합니다.'
+        },
+        {
+          id: 'one-percent-rule',
+          tag: 'BASICS',
+          title: '전성분표 표기 순서 & 1% 법칙',
+          metric: '방부제·점증제 뒤는 미량',
+          desc: '전체 함량 1% 이하 성분부터는 함량 순서와 무관하게 기재할 수 있습니다.',
+          detail: '페녹시에탄올, 1,2-헥산다이올(보존제), 카보머(점증제), 향료 뒤에 적힌 고가의 유효 추출물은 1% 미만의 컨셉 성분일 가능성이 높습니다.'
+        },
+        {
+          id: 'exp-vs-pao',
+          tag: 'BASICS',
+          title: '유통기한(EXP) vs 개봉 후(PAO)',
+          metric: '6M · 12M 단지 아이콘',
+          desc: 'EXP는 미개봉 기준이며, 개봉 후에는 뒷면 PAO 아이콘 기한 내에 써야 안전합니다.',
+          detail: '특히 순수 비타민C나 레티놀처럼 산화가 빠른 액티브 성분은 개봉 후 3~6개월 이내에 소진하는 것이 좋습니다.'
+        },
+        {
+          id: 'spf-vs-pa',
+          tag: 'BASICS',
+          title: 'SPF와 PA 지수의 정확한 차이',
+          metric: 'SPF(UVB) · PA(UVA)',
+          desc: 'SPF 30은 약 96.7%, SPF 50은 약 98%의 UVB를 차단하며 큰 차이보다 덧바름이 중요합니다.',
+          detail: 'SPF는 화상·홍반(UVB), PA는 피부 노화·색소침착(UVA)을 막아줍니다. 일상생활에서는 SPF30/PA+++ 이상을 2~3시간 간격으로 덧바르는 것이 가장 효과적입니다.'
+        },
+        {
+          id: 'niacinamide-pct',
+          tag: 'GUIDE',
+          title: '나이아신아마이드 적정 농도',
+          metric: '2% ~ 5% 권장',
+          desc: '고함량(10% 이상)이 무조건 좋은 것은 아니며, 오히려 따가움이나 홍조를 유발할 수 있습니다.',
+          detail: '피지 조절·미백·장벽 보조 효과는 2~5% 구간에서도 충분히 검증되었습니다. 10% 이상 고함량 제품 사용 시 소량 테스트가 필수입니다.'
+        },
+        {
+          id: 'aha-bha-diff',
+          tag: 'BASICS',
+          title: 'AHA vs BHA 각질 케어 구분',
+          metric: '수용성(AHA) · 지용성(BHA)',
+          desc: '건성·들뜬 각질은 AHA, 피지·블랙헤드 모공 케어는 지용성 BHA가 적합합니다.',
+          detail: '두 성분을 고함량으로 매일 겹쳐 바르면 장벽이 손상될 수 있으므로 피부 타입에 맞게 주 1~3회만 사용하세요.'
+        }
+      ],
+
+      topMyths: [
+        { rank: 1, name: 'EWG 그린 등급 = 무조건 안전한 화장품', pct: '96%' },
+        { rank: 2, name: '천연·유기농 성분은 자극이 전혀 없다', pct: '89%' },
+        { rank: 3, name: '찬물·수렴 토너로 모공을 닫을 수 있다', pct: '85%' },
+        { rank: 4, name: '바르는 콜라겐이 진피까지 흡수된다', pct: '82%' },
+        { rank: 5, name: '비쌀수록 유효 성분 함량이 높다', pct: '79%' },
+      ],
+
+      posts: [
+        { id: 1, title: '광고에서 EWG 올그린 강조하는 크림, 전성분 뜯어보니 향료 범벅이네요', author: '성분감별사', badge: '🔬 팩트체커', time: '14분 전', likes: 58, comments: 12, views: 412, cat: 'report', body: 'EWG 1등급만 강조하면서 정작 알레르기 유발 에센셜 오일이 들어가 있더군요. 여기서 배운 대로 전성분표 뒷부분을 꼭 확인해야겠습니다.' },
+        { id: 2, title: '세라마이드·콜레스테롤·지방산 3:1:1 보습제 갈아타고 속건조 해결 후기', author: '장벽지킴이', badge: '💧 보습 마스터', time: '42분 전', likes: 44, comments: 9, views: 328, cat: 'review', body: '단일 세라마이드 고함량 제품만 쓰다 별 효과를 못 봤는데, 콜레스테롤과 지방산(스테아릭애씨드) 같이 든 제품으로 바꾸고 당김이 확 줄었습니다.' },
+        { id: 3, title: '레티놀 0.1% 입문하려는데 수분크림 먼저 바르고 발라도 효과 있나요?', author: '레티놀초보', badge: '🌱 입문자', time: '1시간 전', likes: 23, comments: 15, views: 265, cat: 'qna', body: '물기 완전히 말리고 바르는 게 원칙이라고 봤는데, 민감성이라 보습제 먼저 바르는 버퍼링 방식 써도 되는지 궁금합니다.' },
+        { id: 4, title: '바르는 콜라겐 패치 진피 흡수 광고 제보합니다', author: '퓨리제보왕', badge: '🚨 공포마케팅 감시', time: '3시간 전', likes: 71, comments: 18, views: 690, cat: 'report', body: '300달톤이라 진피까지 100% 채워준다고 홍보하는데, 500달톤 법칙 기준과 표면 보습제 역할이라는 팩트 정리 덕분에 거를 수 있었습니다.' },
+      ],
+
+      scheduleEvents: {
+        2: [{ cat: 'routine', title: '레티놀 입문 도포 (주 2회)', time: '저녁 세안 후', desc: '물기 완전 건조 후 소량 도포 (자극 시 보습제 선도포)' }],
+        5: [{ cat: 'pao', title: '비타민C 세럼 산화·PAO 점검', time: '오전', desc: '개봉 후 3개월 경과 및 갈변 여부 확인' }],
+        9: [{ cat: 'fact', title: 'EWG 공포 마케팅 주의보', time: '상시', desc: '사설 DB의 신뢰성 및 파라벤 오해 바로잡기' }],
+        12: [{ cat: 'routine', title: 'BHA 피지·모공 케어 데이', time: '저녁', desc: '과잉 피지 부위 국소 도포 (레티놀과 동시 사용 지양)' }],
+        16: [
+          { cat: 'fact', title: '팩트체크: 바르는 콜라겐 500달톤 법칙', time: '오늘의 핵심', desc: '일반 콜라겐(30만 Da)은 진피 흡수가 아닌 표면 보습 역할' },
+          { cat: 'routine', title: '선크림 2mg/cm² 적정량 체크', time: '외출 15분 전', desc: '검지·중지 두 마디 분량 또는 얇게 2회 레이어링' },
+          { cat: 'pao', title: '전성분표 1% 기준선 확인하기', time: '체크포인트', desc: '1,2-헥산다이올 · 카보머 뒤 성분은 1% 미만 미량' }
+        ],
+        19: [{ cat: 'routine', title: '장벽 회복 3:1:1 집중 보습', time: '주말 케어', desc: '세라마이드NP + 콜레스테롤 + 지방산 조합 크림 도포' }],
+        23: [{ cat: 'fact', title: '팩트체크: 천연 에센셜 오일 알레르기', time: '아카이브', desc: '리모넨·리날룰·라벤더오일 접촉 피부염 주의' }],
+        28: [{ cat: 'pao', title: '연말 화장대 유통기한(EXP/PAO) 정리', time: '월간 점검', desc: '개봉 후 6M·12M 경과 제품 분류 및 정리' }]
+      },
+
+      talks: [
+        { id: 1, user: 'WORKERS_FURY', badge: '운영자', time: '23:05', text: '화장품 전성분표에서 방부제(1,2-헥산다이올) 뒤에 적힌 추출물 함량은 대부분 1% 미만입니다!' },
+        { id: 2, user: '선크림두마디', badge: '실천중', time: '22:58', text: '두 번 나눠 바르니까 백탁도 덜하고 정량 바르기 훨씬 편하네요.' },
+        { id: 3, user: '스킨케어덕후', badge: '멤버', time: '22:49', text: 'EWG 그린 등급만 보고 샀다가 라벤더 오일 때문에 뒤집어진 적 있어서 완전 공감합니다 ㅠㅠ' },
+      ]
+    };
+
+    // ==================== UTILITIES ====================
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'wf-cta px-4 py-2.5 rounded-xl text-[13px] font-semibold shadow-lg pointer-events-auto transition-all duration-300';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
     }
 
-    function openModal() {
-      ewgModal.classList.add('open');
+    function openModal(html) {
+      document.getElementById('modalContent').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
     }
 
     function closeModal() {
-      ewgModal.classList.remove('open');
+      document.getElementById('modalBackdrop').classList.add('hidden');
     }
 
-    if (localStorage.getItem(HIDE_KEY) !== getTodayStr()) {
-      openModal();
-    }
-
-    closeModalBtn.addEventListener('click', closeModal);
-
-    hideTodayBtn.addEventListener('click', () => {
-      localStorage.setItem(HIDE_KEY, getTodayStr());
-      closeModal();
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') closeModal();
     });
 
-    ewgModal.addEventListener('click', (e) => {
-      if (e.target === ewgModal) closeModal();
-    });
-
-    topBannerText.addEventListener('click', openModal);
-    topBannerOpenBtn.addEventListener('click', openModal);
-    topBannerCloseBtn.addEventListener('click', () => {
-      topBanner.classList.add('hidden');
-    });
-
-    /* ===== 카테고리 및 아코디언 제어 ===== */
-    const DATA = {
-      helpful: {
-        title: "도움이 되는 정보",
-        items: [
-          {
-            title: "장벽 회복을 노린다면 '세라마이드·콜레스테롤·지방산' 조합 확인",
-            body: "피부 각질층의 세포 간 지질은 세라마이드, 콜레스테롤, 유리지방산으로 구성됩니다. 세라마이드 단일 성분만 고함량으로 넣는 것보다 세 가지 지질 성분이 함께 배합되었을 때(대표적으로 3:1:1 비율) 장벽 회복 효율이 높습니다.",
-            point: "체크포인트: 보습제 전성분표에 세라마이드NP, 콜레스테롤, 스테아릭애씨드/팔미틱애씨드(지방산)가 같이 들어있는지 확인하세요."
-          },
-          {
-            title: "레티놀 입문 시 자극을 줄이는 사용법",
-            body: "레티놀은 각질 턴오버와 콜라겐 합성에 효과적이지만, 초기 사용 시 각질 탈락과 홍반(레티니제이션)이 흔히 발생합니다. 세안 직후 젖은 피부에 바르면 흡수율이 급격히 올라가 자극이 커집니다.",
-            point: "체크포인트: 주 2~3회, 피부 물기를 완전히 말린 상태에서 소량만 바르고, 자극이 느껴지면 보습제를 먼저 바른 뒤 레티놀을 얹는 방식을 권장합니다."
-          },
-          {
-            title: "자외선 차단제 적정 도포량 기준",
-            body: "제품에 표기된 SPF/PA 지수는 피부 1cm²당 2mg을 발랐을 때 측정된 수치입니다. 성인 얼굴 전체 기준 약 0.8~1g(검지·중지 두 마디 분량)에 해당하며, 이보다 얇게 바르면 차단 지수가 지수함수적으로 떨어집니다.",
-            point: "체크포인트: 한 번에 많이 바르기 부담스럽다면 얇게 두 번 나누어 레이어링하는 것이 밀림을 줄이고 차단력을 유지하는 방법입니다."
-          }
-        ]
-      },
-      myth: {
-        title: "올바르지 못하거나 과장된 정보",
-        items: [
-          {
-            title: "EWG 인증 마크로 홍보하는 화장품을 걸러야 하는 이유",
-            body: `시중에는 EWG 인증 마크를 전면에 내세워 홍보하는 제품이 많지만, 이런 제품은 과감히 걸러도 무방합니다. EWG는 아무런 공신력도 없는 사설 민간 단체이며, 비영리 단체의 탈을 쓰고 유료 인증 마크로 수익을 챙기는 상업적 구조에 가깝습니다. 명색이 화장품 판매업체가 이런 마크를 쓰고 있다면 이유는 딱 둘 중 하나입니다.<br>① 실체를 알면서도 쓰고 있거나<br>② 정말로 진실을 모르고 있거나.<br>어느 쪽이든 심각한 문제입니다.`,
-            point: "팩트: 실체를 알면서 쓰는 것은 명백한 소비자 기만이며, 모르고 쓴다면 기본적인 전문성조차 없는 곳은 '화장품 책임판매업체'라고 부를 수 없는 업체입니다."
-          },
-          {
-            title: "'천연·유기농 화장품은 무조건 순하다'는 오해",
-            body: "식물성 추출물과 천연 에센셜 오일(리모넨, 리날룰, 라벤더 오일 등)은 화학적으로 수십 가지 성분이 섞여 있어 오히려 알레르기성 접촉 피부염을 유발하는 주요 원인이 됩니다. 정제도가 높은 합성 성분이 민감성 피부에 더 안전한 경우가 많습니다.",
-            point: "팩트: 천연 여부보다 알레르기 유발 향료와 불필요한 에센셜 오일 배제 여부가 자극도를 결정합니다."
-          },
-          {
-            title: "'화장품으로 열린 모공을 완전히 닫을 수 있다'는 과장",
-            body: "모공에는 근육이 존재하지 않기 때문에 찬물 세안이나 특정 토너로 물리적으로 여닫을 수 없습니다. 알코올이나 멘톨 계열의 수렴 화장품을 썼을 때 조여지는 느낌은 일시적인 착시일 뿐입니다.",
-            point: "팩트: 모공이 커 보이지 않게 하려면 과잉 피지 조절(BHA 등)과 탄력 저하 방지(선크림, 레티놀)가 현실적인 접근입니다."
-          },
-          {
-            title: "'바르는 콜라겐이 진피층까지 흡수되어 탄력을 채운다'는 오해",
-            body: "일반 콜라겐은 분자량이 약 30만 달톤에 달해, 분자량 500달톤 이하만 통과하기 쉬운 피부 각질층을 뚫고 진피까지 도달하기 어렵습니다. 저분자 콜라겐이라도 진피층 콜라겐을 직접 대체하지는 못합니다.",
-            point: "팩트: 바르는 콜라겐은 탄력 재생보다는 피부 표면의 수분 증발을 막아주는 우수한 보습제 역할로 보는 것이 정확합니다."
-          }
-        ]
-      },
-      basics: {
-        title: "각종 상식",
-        items: [
-          {
-            title: "전성분표 표기 순서와 '1% 법칙'",
-            body: "화장품 전성분은 함량이 많은 순서대로 기재하는 것이 원칙입니다. 단, 전체 함량의 1% 이하인 성분부터는 순서와 무관하게 기재할 수 있습니다.",
-            point: "활용법: 보통 보존제(페녹시에탄올, 1,2-헥산다이올)나 점증제(카보머), 향료 뒤에 적힌 유효 추출물은 1% 미만의 미량일 가능성이 높습니다."
-          },
-          {
-            title: "유통기한(EXP)과 개봉 후 사용기한(PAO)의 차이",
-            body: "유통기한은 미개봉 상태에서 품질이 유지되는 기한입니다. 제품 뒷면의 뚜껑 열린 단지 모양 아이콘(예: 6M, 12M)이 실제 개봉 후 권장 사용기한(개월 수)입니다.",
-            point: "활용법: 순수 비타민C나 레티놀처럼 산화가 빠른 제품은 개봉 후 3~6개월 이내에 소진하는 것이 효과와 안전 면에서 유리합니다."
-          },
-          {
-            title: "SPF와 PA 지수가 의미하는 차이",
-            body: "SPF는 화상과 홍반을 일으키는 UVB 차단 지수이며, PA는 피부 노화와 색소침착을 유발하는 UVA 차단 등급(+ 개수로 표기)입니다. SPF 30은 UVB 약 96.7%, SPF 50은 약 98%를 차단합니다.",
-            point: "활용법: 지수가 무조건 높은 것보다 일상생활에서는 SPF30/PA+++ 이상 제품을 2~3시간 간격으로 덧바르는 것이 실질적인 차단 효과가 높습니다."
-          }
-        ]
-      }
-    };
-
-    const cardsSection = document.querySelector('.cards');
-    const cards = document.querySelectorAll('.card');
-    const panel = document.getElementById('info-panel');
-    const panelTitle = document.getElementById('panel-title');
-    const infoList = document.getElementById('info-list');
-    const closeBtn = document.getElementById('close-panel');
-
-    let currentCategory = null;
-
-    function isStackedLayout() {
-      if (cards.length < 2) return false;
-      return Math.abs(cards[0].getBoundingClientRect().top - cards[1].getBoundingClientRect().top) > 10;
+    // ==================== TOP EWG BANNER ====================
+    function openEwgDetailModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#FFEAEA] text-[#F04452]">FACT CHECK</span>
+              <h3 class="text-[19px] font-extrabold mt-2">EWG 등급을 믿으면 안 되는 이유</h3>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 font-bold shrink-0">✕</button>
+          </div>
+          <p class="text-[13.5px] text-[var(--text-sub)] leading-relaxed">EWG는 정부나 규제 기관이 아닌 미국 사설 비영리 단체이며, 국내 뷰티 앱들이 인용하는 주의 성분 기준은 법적·과학적 공신력이 없습니다.</p>
+          <div class="space-y-2.5 text-[13px]">
+            <div class="p-3.5 rounded-2xl bg-[var(--bg-sub)] border border-[var(--border-subtle)]">
+              <div class="font-bold">1. 신뢰성 없는 데이터베이스 (Skin Deep)</div>
+              <p class="text-[var(--text-sub)] mt-1">자료 수집·검증 방식의 과학적 근거가 부족하며, 존재하지 않는 화합물('폴리파라벤')을 분류할 만큼 관리가 부실하다는 비판을 받습니다.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[var(--bg-sub)] border border-[var(--border-subtle)]">
+              <div class="font-bold">2. 반복된 오류와 비과학적 주장</div>
+              <p class="text-[var(--text-sub)] mt-1">티메로살 반백신 주장, Dirty Dozen 농약 리스트, 선크림 조사 등에서 과장 및 근거 부족이 반복적으로 지적되었습니다.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[var(--bg-sub)] border border-[var(--border-subtle)]">
+              <div class="font-bold">3. 공포 마케팅이 만든 역효과</div>
+              <p class="text-[var(--text-sub)] mt-1">오랫동안 안전하게 쓰이던 파라벤을 위험 물질로 몰아, 오히려 더 비싸고 안전성 검증이 덜 된 대체 물질 사용을 부추겼습니다.</p>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button id="ewgHideTodayBtn" class="px-3.5 py-2 rounded-xl text-[12px] font-semibold bg-[var(--bg-sub)] hover:opacity-80">오늘 하루 보지 않기</button>
+            <button onclick="closeModal()" class="wf-cta px-4 py-2 rounded-xl text-[12px] font-bold">닫기</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('ewgHideTodayBtn').addEventListener('click', () => {
+        document.getElementById('topFactBanner').classList.add('hidden');
+        closeModal();
+        showToast('오늘 하루 EWG 공지 배너를 숨겼습니다.');
+      });
     }
 
-    function placePanel(card) {
-      if (isStackedLayout() && card) {
-        card.insertAdjacentElement('afterend', panel);
-      } else {
-        cardsSection.insertAdjacentElement('afterend', panel);
-      }
+    document.getElementById('openEwgModalBtn').addEventListener('click', openEwgDetailModal);
+    document.getElementById('closeBannerBtn').addEventListener('click', () => {
+      document.getElementById('topFactBanner').classList.add('hidden');
+    });
+
+    // ==================== NAVIGATION & DARK MODE ====================
+    let daltonChartInstance = null;
+    function switchView(viewName) {
+      state.currentView = viewName;
+      ['home', 'factcheck', 'guide', 'basics', 'community', 'talk'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
+      document.querySelectorAll('.nav-link, .mobile-nav-link').forEach(btn => {
+        const active = btn.dataset.view === viewName;
+        btn.classList.toggle('bg-black/8', active);
+        btn.classList.toggle('dark:bg-white/15', active);
+        btn.classList.toggle('text-[var(--text-main)]', active);
+        btn.classList.toggle('text-[var(--text-sub)]', !active);
+      });
+      document.getElementById('mobileMenu').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (viewName === 'basics') renderDaltonChart();
     }
 
-    function renderCategory(key) {
-      const category = DATA[key];
-      if (!category) return;
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
 
-      panelTitle.textContent = category.title;
-      infoList.innerHTML = category.items.map((item) => `
-        <div class="info-item">
-          <button type="button" class="info-trigger">
-            <span class="info-title">${item.title}</span>
-            <span class="info-arrow">▼</span>
+    document.querySelectorAll('[data-action="scroll-schedule"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (state.currentView !== 'home') switchView('home');
+        setTimeout(() => {
+          document.getElementById('schedule').scrollIntoView({ behavior: 'smooth' });
+        }, 80);
+      });
+    });
+
+    document.getElementById('logoBtn').addEventListener('click', () => switchView('home'));
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      document.getElementById('themeIcon').textContent = state.darkMode ? '☀️' : '🌙';
+      if (state.currentView === 'basics') renderDaltonChart();
+    });
+
+    // ==================== MYTH POLL WIDGET ====================
+    function renderMythPoll() {
+      const total = state.mythPoll.reduce((sum, item) => sum + item.count, 0);
+      document.getElementById('mythPollTotal').textContent = total.toLocaleString();
+      const grid = document.getElementById('mythPollGrid');
+      grid.innerHTML = state.mythPoll.map(item => {
+        const pct = total ? Math.round((item.count / total) * 100) : 0;
+        const selected = state.userMythVote === item.id;
+        return `
+          <button data-vote="${item.id}" class="vote-btn flex flex-col items-center p-3 rounded-2xl border text-center transition-all ${selected ? 'border-pink-500 bg-[#FCE7F3]/60 dark:bg-pink-500/20 scale-[1.02]' : 'border-[var(--border-subtle)] bg-[var(--bg-sub)] hover:bg-black/5 dark:hover:bg-white/10'}">
+            <span class="text-2xl mb-1">${item.emoji}</span>
+            <span class="text-[12px] font-bold leading-snug">${item.label}</span>
+            <span class="text-[12px] font-extrabold tabular-nums mt-1 ${selected ? 'text-[#DB2777] dark:text-pink-300' : 'text-[var(--text-muted)]'}">${pct}%</span>
+            <div class="w-full h-1.5 rounded-full bg-black/10 dark:bg-white/10 mt-1.5 overflow-hidden">
+              <div class="h-full rounded-full ${selected ? 'bg-pink-500' : 'bg-gray-400 dark:bg-gray-500'}" style="width:${pct}%"></div>
+            </div>
           </button>
-          <div class="info-content">
-            <p>${item.body}</p>
-            <div class="info-point">${item.point}</div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.vote-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.vote;
+          if (state.userMythVote === id) return;
+          if (state.userMythVote) {
+            const prev = state.mythPoll.find(v => v.id === state.userMythVote);
+            if (prev) prev.count--;
+          }
+          state.userMythVote = id;
+          const target = state.mythPoll.find(v => v.id === id);
+          if (target) target.count++;
+          renderMythPoll();
+          showToast(`'${target.label}'에 투표가 반영되었습니다.`);
+        });
+      });
+    }
+
+    // ==================== FACT CHECK CAROUSEL ====================
+    function openFactModal(item) {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#FFEAEA] text-[#F04452]">${item.verdict}</span>
+              <h3 class="text-[19px] font-extrabold mt-2">${item.title}</h3>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 font-bold shrink-0">✕</button>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#FFEAEA]/60 dark:bg-red-500/15 text-[13.5px] font-semibold text-[#C92A37] dark:text-red-300">
+            핵심 팩트: ${item.shortFact}
+          </div>
+          <p class="text-[14px] leading-relaxed text-[var(--text-sub)]">${item.summary}</p>
+          <div class="p-3.5 rounded-2xl bg-[var(--bg-sub)] border border-[var(--border-subtle)] text-[13px]">
+            <span class="font-bold text-[var(--text-main)]">💡 체크포인트: </span>
+            <span class="text-[var(--text-sub)]">${item.checkpoint}</span>
+          </div>
+        </div>
+      `);
+    }
+
+    function renderFactCarousel() {
+      const pageSize = 4;
+      const totalPages = Math.ceil(state.factChecks.length / pageSize);
+      const slice = state.factChecks.slice(state.factPage * pageSize, (state.factPage + 1) * pageSize);
+
+      const grid = document.getElementById('factCardsGrid');
+      grid.innerHTML = slice.map(item => `
+        <div class="wf-card wf-card-hover p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FFEAEA] text-[#F04452] dark:bg-red-500/20 dark:text-red-300">${item.verdict}</span>
+              <button data-factid="${item.id}" class="open-fact-btn text-[11px] font-bold text-[var(--text-muted)] hover:text-[var(--text-main)] px-2 py-1 rounded-lg bg-[var(--bg-sub)]">상세 &gt;</button>
+            </div>
+            <h3 class="text-[15px] font-extrabold leading-snug">${item.title}</h3>
+            <p class="text-[12.5px] text-[var(--text-sub)] leading-relaxed line-clamp-2">${item.shortFact}</p>
+          </div>
+          <div class="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+            <span>오해 빈도 지수</span>
+            <span class="font-extrabold text-[#F04452] tabular-nums">${item.score}%</span>
           </div>
         </div>
       `).join('');
 
-      infoList.querySelectorAll('.info-trigger').forEach((trigger) => {
-        trigger.addEventListener('click', () => {
-          trigger.parentElement.classList.toggle('open');
+      grid.querySelectorAll('.open-fact-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.factChecks.find(x => x.id === btn.dataset.factid);
+          if (item) openFactModal(item);
         });
       });
 
-      panel.classList.add('show');
+      document.getElementById('factDots').innerHTML = Array.from({ length: totalPages }, (_, i) =>
+        `<button data-page="${i}" class="fact-dot h-1.5 rounded-full transition-all ${i === state.factPage ? 'w-5 bg-[var(--text-main)]' : 'w-1.5 bg-black/20 dark:bg-white/20'}"></button>`
+      ).join('');
+      document.querySelectorAll('.fact-dot').forEach(d => d.addEventListener('click', () => {
+        state.factPage = Number(d.dataset.page);
+        renderFactCarousel();
+      }));
     }
 
-    cards.forEach((card) => {
-      card.addEventListener('click', () => {
-        const key = card.dataset.category;
+    document.getElementById('factPrevBtn').addEventListener('click', () => {
+      const total = Math.ceil(state.factChecks.length / 4);
+      state.factPage = (state.factPage - 1 + total) % total;
+      renderFactCarousel();
+    });
+    document.getElementById('factNextBtn').addEventListener('click', () => {
+      const total = Math.ceil(state.factChecks.length / 4);
+      state.factPage = (state.factPage + 1) % total;
+      renderFactCarousel();
+    });
 
-        if (currentCategory === key) {
-          card.classList.remove('active');
-          panel.classList.remove('show');
-          currentCategory = null;
-          return;
+    // ==================== GUIDE & BASICS CAROUSEL ====================
+    function openGuideModal(item) {
+      const isGuide = item.tag === 'GUIDE';
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${isGuide ? 'bg-[#E8F3FF] text-[#1B64DA]' : 'bg-[#E8F8F0] text-[#059669]'}">${item.tag}</span>
+              <h3 class="text-[19px] font-extrabold mt-2">${item.title}</h3>
+              <div class="text-[12px] font-semibold text-[var(--text-muted)] mt-0.5">핵심 기준: ${item.metric}</div>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 font-bold shrink-0">✕</button>
+          </div>
+          <p class="text-[14px] font-semibold text-[var(--text-main)]">${item.desc}</p>
+          <p class="text-[13.5px] leading-relaxed text-[var(--text-sub)] p-4 rounded-2xl bg-[var(--bg-sub)] border border-[var(--border-subtle)]">${item.detail}</p>
+        </div>
+      `);
+    }
+
+    function renderGuideCarousel() {
+      const pageSize = 4;
+      const totalPages = Math.ceil(state.guidesAndBasics.length / pageSize);
+      const slice = state.guidesAndBasics.slice(state.guidePage * pageSize, (state.guidePage + 1) * pageSize);
+
+      const grid = document.getElementById('guideCardsGrid');
+      grid.innerHTML = slice.map(item => {
+        const isGuide = item.tag === 'GUIDE';
+        return `
+          <div class="wf-card wf-card-hover p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${isGuide ? 'bg-[#E8F3FF] text-[#1B64DA] dark:bg-blue-500/20 dark:text-blue-300' : 'bg-[#E8F8F0] text-[#059669] dark:bg-emerald-500/20 dark:text-emerald-300'}">${item.tag}</span>
+                <button data-guideid="${item.id}" class="open-guide-btn text-[11px] font-bold text-[var(--text-muted)] hover:text-[var(--text-main)] px-2 py-1 rounded-lg bg-[var(--bg-sub)]">읽기 &gt;</button>
+              </div>
+              <h3 class="text-[15px] font-extrabold leading-snug">${item.title}</h3>
+              <div class="text-[12px] font-bold text-[#3182F6] dark:text-blue-300">${item.metric}</div>
+              <p class="text-[12.5px] text-[var(--text-sub)] leading-relaxed line-clamp-2">${item.desc}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.open-guide-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.guidesAndBasics.find(x => x.id === btn.dataset.guideid);
+          if (item) openGuideModal(item);
+        });
+      });
+
+      document.getElementById('guideDots').innerHTML = Array.from({ length: totalPages }, (_, i) =>
+        `<button data-page="${i}" class="guide-dot h-1.5 rounded-full transition-all ${i === state.guidePage ? 'w-5 bg-[var(--text-main)]' : 'w-1.5 bg-black/20 dark:bg-white/20'}"></button>`
+      ).join('');
+      document.querySelectorAll('.guide-dot').forEach(d => d.addEventListener('click', () => {
+        state.guidePage = Number(d.dataset.page);
+        renderGuideCarousel();
+      }));
+    }
+
+    document.getElementById('guidePrevBtn').addEventListener('click', () => {
+      const total = Math.ceil(state.guidesAndBasics.length / 4);
+      state.guidePage = (state.guidePage - 1 + total) % total;
+      renderGuideCarousel();
+    });
+    document.getElementById('guideNextBtn').addEventListener('click', () => {
+      const total = Math.ceil(state.guidesAndBasics.length / 4);
+      state.guidePage = (state.guidePage + 1) % total;
+      renderGuideCarousel();
+    });
+
+    // ==================== FACT CHECK FULL VIEW ====================
+    function renderFactFull() {
+      const q = state.factSearch.trim().toLowerCase();
+      const filtered = state.factChecks.filter(f =>
+        !q || f.title.toLowerCase().includes(q) || f.shortFact.toLowerCase().includes(q) || f.summary.toLowerCase().includes(q)
+      );
+      document.getElementById('factFullList').innerHTML = filtered.length ? filtered.map(f => `
+        <div class="wf-card p-5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-[#FFEAEA] text-[#F04452]">${f.verdict}</span>
+            <span class="text-[12px] text-[var(--text-muted)] tabular-nums">오해 지수 ${f.score}%</span>
+          </div>
+          <h3 class="text-[17px] font-extrabold">${f.title}</h3>
+          <p class="text-[13.5px] text-[var(--text-sub)] leading-relaxed">${f.summary}</p>
+          <div class="p-3 rounded-xl bg-[var(--bg-sub)] text-[12.5px] font-semibold">💡 ${f.checkpoint}</div>
+        </div>
+      `).join('') : `<div class="wf-card p-8 text-center text-[13px] text-[var(--text-muted)]">검색된 팩트체크 항목이 없습니다.</div>`;
+
+      document.getElementById('topMythsList').innerHTML = state.topMyths.map(m => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-[var(--bg-sub)]">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 h-6 rounded-lg wf-cta flex items-center justify-center text-[12px] font-extrabold shrink-0">${m.rank}</span>
+            <span class="text-[13px] font-bold truncate">${m.name}</span>
+          </div>
+          <span class="text-[12px] font-extrabold text-[#F04452] shrink-0 tabular-nums">${m.pct}</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('factSearchInput').addEventListener('input', (e) => {
+      state.factSearch = e.target.value;
+      renderFactFull();
+    });
+
+    // ==================== GUIDE VIEW + 1% ANALYZER ====================
+    function renderGuideFull() {
+      const guides = state.guidesAndBasics.filter(x => x.tag === 'GUIDE');
+      document.getElementById('guideFullList').innerHTML = guides.map(g => `
+        <div class="wf-card wf-card-hover p-5 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#E8F3FF] text-[#1B64DA]">GUIDE</span>
+            <h3 class="text-[16px] font-extrabold">${g.title}</h3>
+            <div class="text-[12px] font-bold text-[#3182F6]">${g.metric}</div>
+            <p class="text-[13px] text-[var(--text-sub)] leading-relaxed">${g.detail}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('sampleIngBtn').addEventListener('click', () => {
+      document.getElementById('ingAnalyzerInput').value =
+        '정제수, 글리세린, 부틸렌글라이콜, 세라마이드NP, 콜레스테롤, 스테아릭애씨드, 1,2-헥산다이올, 카보머, 라벤더오일, 리모넨, 병풀추출물';
+    });
+
+    document.getElementById('analyzeIngBtn').addEventListener('click', () => {
+      const raw = document.getElementById('ingAnalyzerInput').value.trim();
+      const box = document.getElementById('ingAnalyzerResult');
+      if (!raw) {
+        showToast('전성분 텍스트를 입력해 주세요.');
+        return;
+      }
+      const tokens = raw.split(/[,/\n]+/).map(s => s.trim()).filter(Boolean);
+      const markers1pct = ['페녹시에탄올', '1,2-헥산다이올', '카보머', '잔탄검', '향료', '에칠헥실글리세린'];
+      const allergens = ['리모넨', '리날룰', '라벤더오일', '시트로넬올', '제라니올', '향료'];
+      const barrierTriad = ['세라마이드', '콜레스테롤', '스테아릭애씨드', '팔미틱애씨드'];
+
+      const markerIdx = tokens.findIndex(t => markers1pct.some(m => t.includes(m)));
+      const foundAllergens = tokens.filter(t => allergens.some(a => t.includes(a)));
+      const foundBarrier = barrierTriad.filter(b => tokens.some(t => t.includes(b)));
+
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="font-bold text-[14px]">분석 결과 (총 ${tokens.length}개 성분)</div>
+        <div>• <strong>1% 기준선 추정:</strong> ${markerIdx >= 0 ? `<span class="text-[#3182F6] font-bold">${markerIdx + 1}번째 '${tokens[markerIdx]}'</span> 이후 성분(${tokens.length - markerIdx - 1}개)은 1% 미만 미량일 가능성이 높습니다.` : '명확한 1% 기준 보존제/점증제가 탐지되지 않았습니다.'}</div>
+        <div>• <strong>민감성·알레르기 주의 성분:</strong> ${foundAllergens.length ? `<span class="text-[#F04452] font-bold">${foundAllergens.join(', ')}</span> (민감성 피부 자극 유의)` : '<span class="text-[#059669] font-bold">주요 알레르기 유발 향료·에센셜 오일 미탐지</span>'}</div>
+        <div>• <strong>3:1:1 장벽 지질 조합:</strong> ${foundBarrier.length >= 3 ? '<span class="text-[#059669] font-bold">세라마이드·콜레스테롤·지방산 조합 확인됨!</span>' : `현재 ${foundBarrier.length}종 포함 (${foundBarrier.join(', ') || '없음'})`}</div>
+      `;
+    });
+
+    // ==================== BASICS VIEW (DALTON CHART + PAO CALCULATOR) ====================
+    function renderBasicsFull() {
+      const basics = state.guidesAndBasics.filter(x => x.tag === 'BASICS');
+      document.getElementById('basicsFullList').innerHTML = basics.map(b => `
+        <div class="wf-card p-5 space-y-2">
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#E8F8F0] text-[#059669]">BASICS</span>
+          <h3 class="text-[16px] font-extrabold">${b.title}</h3>
+          <div class="text-[12px] font-bold text-[#059669]">${b.metric}</div>
+          <p class="text-[13px] text-[var(--text-sub)] leading-relaxed">${b.detail}</p>
+        </div>
+      `).join('');
+      updatePaoCalculator();
+    }
+
+    function updatePaoCalculator() {
+      const dateVal = document.getElementById('paoOpenDate').value;
+      const months = Number(document.getElementById('paoMonths').value);
+      if (!dateVal) return;
+      const d = new Date(dateVal);
+      d.setMonth(d.getMonth() + months);
+      const expStr = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+      const today = new Date('2026-12-16');
+      const diffDays = Math.ceil((d - today) / (1000 * 60 * 60 * 24));
+      document.getElementById('paoResultBox').innerHTML = `
+        <div class="text-[12px] text-[var(--text-muted)]">권장 사용 마감일 (PAO ${months}M)</div>
+        <div class="text-[20px] font-extrabold tabular-nums">${expStr}</div>
+        <div class="text-[12.5px] font-bold ${diffDays >= 0 ? 'text-[#059669]' : 'text-[#F04452]'}">
+          ${diffDays >= 0 ? `오늘 기준 약 ${diffDays}일 남았습니다.` : `권장 기한이 ${Math.abs(diffDays)}일 지났습니다. 교체를 권장합니다.`}
+        </div>
+      `;
+    }
+
+    document.getElementById('paoOpenDate').addEventListener('change', updatePaoCalculator);
+    document.getElementById('paoMonths').addEventListener('change', updatePaoCalculator);
+
+    function renderDaltonChart() {
+      const ctx = document.getElementById('daltonChartCanvas');
+      if (!ctx) return;
+      if (daltonChartInstance) daltonChartInstance.destroy();
+      daltonChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['나이아신아마이드 (122)', '레티놀 (286)', '500 달톤 통과 기준 (500)', '저분자 콜라겐 (~3,000)', '일반 콜라겐 (~300,000)'],
+          datasets: [{
+            label: '분자량 (Dalton)',
+            data: [122, 286, 500, 3000, 300000],
+            backgroundColor: ['#3182F6', '#3182F6', '#059669', '#F59E0B', '#F04452'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              type: 'logarithmic',
+              grid: { color: state.darkMode ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' }
+            },
+            x: { grid: { display: false } }
+          }
         }
+      });
+    }
 
-        cards.forEach((c) => c.classList.remove('active'));
-        card.classList.add('active');
-        currentCategory = key;
-        placePanel(card);
-        renderCategory(key);
+    // ==================== COMMUNITY ====================
+    function renderHomePosts() {
+      const renderItem = (p) => `
+        <button data-postid="${p.id}" class="post-open-btn w-full text-left py-3 first:pt-1 last:pb-1 hover:opacity-75 transition-opacity">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[14px] font-semibold truncate">${p.title}</span>
+            <span class="text-[11px] text-[var(--text-muted)] shrink-0">${p.time}</span>
+          </div>
+          <div class="flex items-center justify-between mt-1.5 text-[11px] text-[var(--text-muted)]">
+            <span class="font-medium">${p.author} <span class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-[10px]">${p.badge}</span></span>
+            <span class="tabular-nums">❤️ ${p.likes} · 💬 ${p.comments} · 👁️ ${p.views}</span>
+          </div>
+        </button>
+      `;
+      document.getElementById('homeRecentPosts').innerHTML = state.posts.slice(0, 3).map(renderItem).join('');
+      const popular = [...state.posts].sort((a, b) => b.likes - a.likes).slice(0, 3);
+      document.getElementById('homePopularPosts').innerHTML = popular.map(renderItem).join('');
+      bindPostOpeners();
+    }
+
+    function renderCommunityFull() {
+      const q = state.commSearch.trim().toLowerCase();
+      const list = state.posts.filter(p => {
+        if (state.commTab !== 'all' && p.cat !== state.commTab) return false;
+        if (q && !p.title.toLowerCase().includes(q) && !p.author.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const el = document.getElementById('communityFullList');
+      if (!list.length) {
+        el.innerHTML = `<div class="p-8 text-center text-[14px] text-[var(--text-muted)]">검색 조건에 맞는 게시글이 없습니다.</div>`;
+        return;
+      }
+      el.innerHTML = list.map(p => `
+        <button data-postid="${p.id}" class="post-open-btn w-full text-left p-4 sm:px-6 hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors">
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-[15px] font-bold">${p.title}</span>
+            <span class="text-[12px] text-[var(--text-muted)] shrink-0">${p.time}</span>
+          </div>
+          <p class="text-[13px] text-[var(--text-sub)] mt-1 line-clamp-1">${p.body}</p>
+          <div class="flex items-center justify-between mt-2 text-[12px] text-[var(--text-muted)]">
+            <span>${p.author} · <span class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-[11px]">${p.badge}</span></span>
+            <span class="tabular-nums">❤️ ${p.likes} · 💬 ${p.comments} · 👁️ ${p.views}</span>
+          </div>
+        </button>
+      `).join('');
+      bindPostOpeners();
+    }
+
+    function bindPostOpeners() {
+      document.querySelectorAll('.post-open-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const post = state.posts.find(p => p.id === Number(btn.dataset.postid));
+          if (!post) return;
+          post.views++;
+          openModal(`
+            <div class="space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-[11px] font-semibold">${post.badge}</span>
+                  <h3 class="text-[18px] font-extrabold mt-2">${post.title}</h3>
+                  <div class="text-[12px] text-[var(--text-muted)] mt-1">${post.author} · ${post.time} · 조회 ${post.views}</div>
+                </div>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 font-bold shrink-0">✕</button>
+              </div>
+              <p class="text-[14px] leading-relaxed text-[var(--text-sub)] py-3 border-y border-[var(--border-subtle)]">${post.body}</p>
+              <button id="modalLikeBtn" class="px-3.5 py-1.5 rounded-xl bg-[#FCE7F3] text-[#DB2777] text-[13px] font-bold">❤️ 공감 (${post.likes})</button>
+            </div>
+          `);
+          document.getElementById('modalLikeBtn').addEventListener('click', () => {
+            post.likes++;
+            document.getElementById('modalLikeBtn').textContent = `❤️ 공감 (${post.likes})`;
+            renderHomePosts();
+            renderCommunityFull();
+          });
+        });
+      });
+    }
+
+    document.querySelectorAll('.comm-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.commTab = btn.dataset.commtab;
+        document.querySelectorAll('.comm-tab').forEach(b => {
+          const active = b.dataset.commtab === state.commTab;
+          b.classList.toggle('bg-black/10', active);
+          b.classList.toggle('dark:bg-white/15', active);
+          b.classList.toggle('font-bold', active);
+        });
+        renderCommunityFull();
       });
     });
 
-    closeBtn.addEventListener('click', () => {
-      cards.forEach((c) => c.classList.remove('active'));
-      panel.classList.remove('show');
-      currentCategory = null;
+    document.getElementById('communitySearchInput').addEventListener('input', (e) => {
+      state.commSearch = e.target.value;
+      renderCommunityFull();
     });
 
-    window.addEventListener('resize', () => {
-      const activeCard = document.querySelector('.card.active');
-      if (activeCard && panel.classList.contains('show')) {
-        placePanel(activeCard);
-      }
+    document.getElementById('openWritePostBtn').addEventListener('click', () => {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[18px] font-extrabold">새 글 · 팩트체크 제보</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 font-bold">✕</button>
+          </div>
+          <form id="newPostForm" class="space-y-3">
+            <select id="newPostCat" class="w-full px-3.5 py-2.5 rounded-xl text-[13px] bg-[var(--bg-sub)] border border-[var(--border-subtle)]">
+              <option value="report">🚨 과장광고 제보</option>
+              <option value="qna">🧪 성분 질문</option>
+              <option value="review">🧴 루틴 후기</option>
+            </select>
+            <input id="newPostTitle" required placeholder="제목을 입력하세요" class="w-full px-3.5 py-2.5 rounded-xl text-[14px] bg-[var(--bg-sub)] border border-[var(--border-subtle)]" />
+            <textarea id="newPostBody" required rows="4" placeholder="전성분이나 궁금한 내용을 작성하세요" class="w-full px-3.5 py-2.5 rounded-xl text-[14px] bg-[var(--bg-sub)] border border-[var(--border-subtle)]"></textarea>
+            <button type="submit" class="w-full wf-cta py-3 rounded-xl text-[14px] font-bold">등록하기</button>
+          </form>
+        </div>
+      `);
+      document.getElementById('newPostForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.posts.unshift({
+          id: Date.now(),
+          title: document.getElementById('newPostTitle').value.trim(),
+          body: document.getElementById('newPostBody').value.trim(),
+          cat: document.getElementById('newPostCat').value,
+          author: state.user || '퓨리멤버',
+          badge: '⚡ 멤버',
+          time: '방금 전',
+          likes: 1,
+          comments: 0,
+          views: 1
+        });
+        closeModal();
+        renderHomePosts();
+        renderCommunityFull();
+        showToast('게시글이 등록되었습니다.');
+      });
     });
+
+    // ==================== HOME SKINCARE CALENDAR ====================
+    const catMeta = {
+      fact: { label: '팩트체크', cls: 'bg-[#FFEAEA] text-[#F04452] dark:bg-red-500/20 dark:text-red-300' },
+      routine: { label: '액티브 루틴', cls: 'bg-[#E8F3FF] text-[#1B64DA] dark:bg-blue-500/20 dark:text-blue-300' },
+      pao: { label: '사용기한/상식', cls: 'bg-[#E8F8F0] text-[#059669] dark:bg-emerald-500/20 dark:text-emerald-300' }
+    };
+
+    function renderHomeCalendar() {
+      const startOffset = 2; // Dec 2026 starts on Tuesday
+      const daysInMonth = 31;
+      const grid = document.getElementById('homeCalendarGrid');
+      let cells = '';
+      for (let i = 0; i < startOffset; i++) cells += `<div class="h-16 sm:h-20 rounded-xl"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const events = (state.scheduleEvents[d] || []).filter(ev => state.schedFilters[ev.cat]);
+        const isSelected = state.selectedCalDay === d;
+        const isToday = d === 16;
+        cells += `
+          <button data-calday="${d}" class="cal-day-btn h-16 sm:h-20 p-1.5 rounded-xl border text-left flex flex-col justify-between transition-all ${isSelected ? 'border-blue-500 bg-[#E8F3FF]/50 dark:bg-blue-500/15' : 'border-transparent hover:bg-black/5 dark:hover:bg-white/5'}">
+            <span class="text-[12px] font-bold ${isToday ? 'px-1.5 py-0.5 rounded-full wf-cta' : ''}">${d}</span>
+            <div class="space-y-0.5 w-full overflow-hidden">
+              ${events.slice(0, 2).map(ev => `<div class="text-[10px] font-bold px-1 py-0.5 rounded truncate ${catMeta[ev.cat].cls}">${ev.title}</div>`).join('')}
+              ${events.length > 2 ? `<div class="text-[9px] text-[var(--text-muted)] font-semibold">+${events.length - 2}건</div>` : ''}
+            </div>
+          </button>
+        `;
+      }
+      grid.innerHTML = cells;
+      grid.querySelectorAll('.cal-day-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCalDay = Number(btn.dataset.calday);
+          renderHomeCalendar();
+        });
+      });
+
+      const day = state.selectedCalDay;
+      const dow = ['일', '월', '화', '수', '목', '금', '토'][(startOffset + day - 1) % 7];
+      const list = (state.scheduleEvents[day] || []).filter(ev => state.schedFilters[ev.cat]);
+      document.getElementById('selectedCalDateLabel').textContent = `12월 ${day}일 (${dow}) 케어 노트`;
+      document.getElementById('selectedCalCount').textContent = `${list.length}건`;
+      const box = document.getElementById('selectedCalEvents');
+      if (!list.length) {
+        box.innerHTML = `<div class="py-12 text-center text-[13px] text-[var(--text-muted)]">선택한 날짜에 등록된 루틴·정보가 없습니다.</div>`;
+      } else {
+        box.innerHTML = list.map(ev => `
+          <div class="p-3.5 rounded-2xl bg-[var(--bg-sub)] border border-[var(--border-subtle)] space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${catMeta[ev.cat].cls}">${catMeta[ev.cat].label}</span>
+              <span class="text-[11px] font-semibold text-[var(--text-muted)]">${ev.time}</span>
+            </div>
+            <div class="text-[14px] font-bold">${ev.title}</div>
+            <p class="text-[12px] text-[var(--text-sub)]">${ev.desc}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    document.querySelectorAll('.sched-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.cat;
+        state.schedFilters[cat] = !state.schedFilters[cat];
+        btn.classList.toggle('opacity-40', !state.schedFilters[cat]);
+        renderHomeCalendar();
+      });
+    });
+
+    document.getElementById('calTodayBtn').addEventListener('click', () => {
+      state.selectedCalDay = 16;
+      renderHomeCalendar();
+    });
+
+    // ==================== TALK VIEW ====================
+    function renderTalks() {
+      document.getElementById('talkFeedList').innerHTML = state.talks.map(t => `
+        <div class="p-3.5 rounded-2xl bg-[var(--bg-sub)] border border-[var(--border-subtle)]">
+          <div class="flex items-center justify-between text-[12px] mb-1">
+            <span class="font-bold">${t.user} <span class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-[10px] font-semibold">${t.badge}</span></span>
+            <span class="text-[var(--text-muted)] tabular-nums">${t.time}</span>
+          </div>
+          <p class="text-[14px]">${t.text}</p>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('talkForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('talkInput');
+      const val = input.value.trim();
+      if (!val) return;
+      const now = new Date();
+      const hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.talks.unshift({ id: Date.now(), user: state.user || '퓨리멤버', badge: '⚡ 참여중', time: hm, text: val });
+      input.value = '';
+      renderTalks();
+    });
+
+    // ==================== LOGIN & NOTIFICATION ====================
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      if (state.user) {
+        state.user = null;
+        document.getElementById('loginBtn').textContent = '로그인';
+        showToast('로그아웃 되었습니다.');
+        return;
+      }
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[18px] font-extrabold">WORKERS FURY 로그인</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 font-bold">✕</button>
+          </div>
+          <form id="loginForm" class="space-y-3">
+            <input id="loginNickInput" required placeholder="닉네임 입력 (예: rlaeogns1)" class="w-full px-3.5 py-2.5 rounded-xl text-[14px] bg-[var(--bg-sub)] border border-[var(--border-subtle)]" />
+            <button type="submit" class="w-full wf-cta py-3 rounded-xl text-[14px] font-bold">간편 로그인</button>
+          </form>
+        </div>
+      `);
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.user = document.getElementById('loginNickInput').value.trim();
+        document.getElementById('loginBtn').textContent = state.user;
+        closeModal();
+        showToast(`${state.user}님 환영합니다!`);
+      });
+    });
+
+    document.getElementById('floatingNotifyBtn').addEventListener('click', () => {
+      showToast('🔔 새로운 화장품 팩트체크 업데이트 알림이 켜졌습니다!');
+    });
+
+    // ==================== INIT ====================
+    switchView('home');
+    renderMythPoll();
+    renderFactCarousel();
+    renderGuideCarousel();
+    renderHomePosts();
+    renderCommunityFull();
+    renderHomeCalendar();
+    renderFactFull();
+    renderGuideFull();
+    renderBasicsFull();
+    renderTalks();
   </script>
 </body>
 </html>
