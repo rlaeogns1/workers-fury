@@ -95,20 +95,6 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Top Fact-Check Alert Banner (Existing Site Feature) -->
-  <div id="topFactBanner" class="bg-[#191F28] dark:bg-[#232833] text-white text-[13px] px-4 py-2.5">
-    <div class="max-w-[1160px] mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#F04452] text-white shrink-0">FACT CHECK</span>
-        <span class="font-medium truncate">EWG는 공인 기관이 아닙니다. 성분 등급표가 공포 마케팅인 이유</span>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="openEwgModalBtn" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[12px] font-bold transition-colors">보기</button>
-        <button id="closeBannerBtn" class="w-6 h-6 rounded-lg hover:bg-white/15 flex items-center justify-center text-white/70 hover:text-white" aria-label="배너 닫기">✕</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Sticky Navigation Header -->
   <header class="wf-header sticky top-0 z-40">
     <div class="max-w-[1160px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -174,45 +160,60 @@
     <!-- ==================== VIEW: HOME ==================== -->
     <div id="view-home" class="space-y-6">
 
-      <!-- 1. 오늘의 화장품 정보 & 자외선 요약 바 (mirrors letsgetitstock status bar) -->
+      <!-- 1. 실시간 시계 & 자외선 요약 바 -->
       <section class="wf-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
-          <span class="text-[14px] font-bold">2026.12.16 (수)</span>
+          <span id="liveDateText" class="text-[14px] font-bold tabular-nums">2026.12.16 (수)</span>
+          <span id="liveClockText" class="px-2.5 py-1 rounded-lg text-[13px] font-extrabold bg-black/5 dark:bg-white/10 tabular-nums">--:--:-- KST</span>
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold bg-[#E8F3FF] text-[#1B64DA] dark:bg-blue-500/20 dark:text-blue-300">
             <span class="w-2 h-2 rounded-full bg-[#3182F6]"></span>
             화장품 정보 전달
           </span>
-          <span class="text-[13px] text-[var(--text-sub)]">도움이 되는 정보 · 과장 광고 팩트체크 아카이브</span>
         </div>
-        <div class="flex items-center gap-4 text-[13px]">
+        <div class="flex flex-wrap items-center gap-3 text-[13px]">
           <div class="flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
-            <span class="font-semibold text-[var(--text-sub)]">팩트체크 검증중</span>
+            <span id="uvLocationLabel" class="font-semibold text-[var(--text-sub)]">서울 실시간 UV</span>
           </div>
           <div class="h-3.5 w-[1px] bg-[var(--border-subtle)]"></div>
           <div class="flex items-center gap-1.5 tabular-nums">
-            <span class="text-[var(--text-muted)]">오늘 자외선</span>
-            <span class="font-bold">UV 2 (낮음)</span>
-            <span class="text-[#3182F6] font-semibold text-[12px]">UVA 차단 필수</span>
+            <span class="text-[var(--text-muted)]">현재 자외선</span>
+            <span id="uvCurrentBadge" class="font-extrabold">불러오는 중...</span>
           </div>
+          <button id="uvGeoBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[var(--bg-sub)] border border-[var(--border-subtle)] hover:opacity-80 transition-opacity">📍 내 위치</button>
         </div>
       </section>
 
-      <!-- 2. 오늘의 화장품 오해 투표 위젯 (mirrors 개미심리지수) -->
+      <!-- 2. 실시간 자외선(UV) 시간대별 그래프 위젯 -->
       <section class="wf-card p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
           <div>
             <div class="flex items-center gap-2">
-              <h2 class="text-[17px] font-bold tracking-tight">내가 가장 믿었던 화장품 속설은?</h2>
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FCE7F3] text-[#DB2777] dark:bg-pink-500/20 dark:text-pink-300">실시간 투표</span>
+              <h2 class="text-[17px] font-bold tracking-tight">오늘 시간대별 자외선(UV) 지수</h2>
+              <span id="uvRiskPill" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#E8F3FF] text-[#1B64DA] dark:bg-blue-500/20 dark:text-blue-300">실시간 연동</span>
             </div>
-            <p class="text-[13px] text-[var(--text-muted)] mt-0.5">가장 충격적이었거나 나도 모르게 믿고 있던 잘못된 상식을 골라보세요.</p>
+            <p id="uvAdviceText" class="text-[13px] text-[var(--text-muted)] mt-0.5">Open-Meteo 기상 데이터를 기반으로 00시~23시 자외선 추이를 표시합니다.</p>
           </div>
-          <div class="text-[12px] text-[var(--text-muted)] tabular-nums">
-            총 <span id="mythPollTotal" class="font-bold text-[var(--text-main)]">1,428</span>명 참여
+          <div class="flex items-center gap-3 text-[12px] tabular-nums">
+            <div class="px-3 py-1.5 rounded-xl bg-[var(--bg-sub)] border border-[var(--border-subtle)]">
+              <span class="text-[var(--text-muted)]">오늘 최고</span>
+              <span id="uvMaxText" class="font-extrabold ml-1">-</span>
+            </div>
+            <button id="uvRefreshBtn" class="px-3 py-1.5 rounded-xl bg-[var(--bg-sub)] border border-[var(--border-subtle)] font-semibold hover:opacity-80">↻ 새로고침</button>
           </div>
         </div>
-        <div id="mythPollGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+        <div class="relative h-56 w-full">
+          <canvas id="uvChartCanvas"></canvas>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-[var(--border-subtle)] text-[11.5px] text-[var(--text-muted)]">
+          <div class="flex flex-wrap items-center gap-3">
+            <span><span class="inline-block w-2 h-2 rounded-full bg-[#3182F6] mr-1"></span>낮음 (0~2)</span>
+            <span><span class="inline-block w-2 h-2 rounded-full bg-[#059669] mr-1"></span>보통 (3~5)</span>
+            <span><span class="inline-block w-2 h-2 rounded-full bg-[#F59E0B] mr-1"></span>높음 (6~7)</span>
+            <span><span class="inline-block w-2 h-2 rounded-full bg-[#F04452] mr-1"></span>매우높음 (8+)</span>
+          </div>
+          <span id="uvUpdatedAt" class="tabular-nums">기준: 실시간</span>
+        </div>
       </section>
 
       <!-- 3. 잘못된 상식 바로잡기 (FACT CHECK) - 4열 카드 캐러셀 (mirrors 주식 예상가) -->
@@ -488,19 +489,15 @@
       factPage: 0,
       guidePage: 0,
       selectedCalDay: 16,
-      userMythVote: null,
       commTab: 'all',
       commSearch: '',
       factSearch: '',
       schedFilters: { fact: true, routine: true, pao: true },
-
-      mythPoll: [
-        { id: 'ewg', emoji: '🟢', label: 'EWG 그린 = 안전', count: 462 },
-        { id: 'natural', emoji: '🌿', label: '천연 = 무조건 순함', count: 384 },
-        { id: 'pore', emoji: '🧊', label: '찬물로 모공 닫기', count: 298 },
-        { id: 'collagen', emoji: '🧬', label: '바르는 콜라겐 흡수', count: 186 },
-        { id: 'price', emoji: '💎', label: '비쌀수록 좋은 성분', count: 98 },
-      ],
+      uvLat: 37.5665,
+      uvLon: 126.9780,
+      uvLocationName: '서울',
+      uvHourlyData: Array(24).fill(0),
+      uvCurrentVal: 0,
 
       // Existing Workers Fury Fact-Check Items + Extended Myths
       factChecks: [
@@ -710,50 +707,6 @@
       if (e.target.id === 'modalBackdrop') closeModal();
     });
 
-    // ==================== TOP EWG BANNER ====================
-    function openEwgDetailModal() {
-      openModal(`
-        <div class="space-y-4">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-[#FFEAEA] text-[#F04452]">FACT CHECK</span>
-              <h3 class="text-[19px] font-extrabold mt-2">EWG 등급을 믿으면 안 되는 이유</h3>
-            </div>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 font-bold shrink-0">✕</button>
-          </div>
-          <p class="text-[13.5px] text-[var(--text-sub)] leading-relaxed">EWG는 정부나 규제 기관이 아닌 미국 사설 비영리 단체이며, 국내 뷰티 앱들이 인용하는 주의 성분 기준은 법적·과학적 공신력이 없습니다.</p>
-          <div class="space-y-2.5 text-[13px]">
-            <div class="p-3.5 rounded-2xl bg-[var(--bg-sub)] border border-[var(--border-subtle)]">
-              <div class="font-bold">1. 신뢰성 없는 데이터베이스 (Skin Deep)</div>
-              <p class="text-[var(--text-sub)] mt-1">자료 수집·검증 방식의 과학적 근거가 부족하며, 존재하지 않는 화합물('폴리파라벤')을 분류할 만큼 관리가 부실하다는 비판을 받습니다.</p>
-            </div>
-            <div class="p-3.5 rounded-2xl bg-[var(--bg-sub)] border border-[var(--border-subtle)]">
-              <div class="font-bold">2. 반복된 오류와 비과학적 주장</div>
-              <p class="text-[var(--text-sub)] mt-1">티메로살 반백신 주장, Dirty Dozen 농약 리스트, 선크림 조사 등에서 과장 및 근거 부족이 반복적으로 지적되었습니다.</p>
-            </div>
-            <div class="p-3.5 rounded-2xl bg-[var(--bg-sub)] border border-[var(--border-subtle)]">
-              <div class="font-bold">3. 공포 마케팅이 만든 역효과</div>
-              <p class="text-[var(--text-sub)] mt-1">오랫동안 안전하게 쓰이던 파라벤을 위험 물질로 몰아, 오히려 더 비싸고 안전성 검증이 덜 된 대체 물질 사용을 부추겼습니다.</p>
-            </div>
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button id="ewgHideTodayBtn" class="px-3.5 py-2 rounded-xl text-[12px] font-semibold bg-[var(--bg-sub)] hover:opacity-80">오늘 하루 보지 않기</button>
-            <button onclick="closeModal()" class="wf-cta px-4 py-2 rounded-xl text-[12px] font-bold">닫기</button>
-          </div>
-        </div>
-      `);
-      document.getElementById('ewgHideTodayBtn').addEventListener('click', () => {
-        document.getElementById('topFactBanner').classList.add('hidden');
-        closeModal();
-        showToast('오늘 하루 EWG 공지 배너를 숨겼습니다.');
-      });
-    }
-
-    document.getElementById('openEwgModalBtn').addEventListener('click', openEwgDetailModal);
-    document.getElementById('closeBannerBtn').addEventListener('click', () => {
-      document.getElementById('topFactBanner').classList.add('hidden');
-    });
-
     // ==================== NAVIGATION & DARK MODE ====================
     let daltonChartInstance = null;
     function switchView(viewName) {
@@ -796,45 +749,177 @@
       state.darkMode = !state.darkMode;
       document.documentElement.classList.toggle('dark', state.darkMode);
       document.getElementById('themeIcon').textContent = state.darkMode ? '☀️' : '🌙';
+      if (state.currentView === 'home') renderUvChart();
       if (state.currentView === 'basics') renderDaltonChart();
     });
 
-    // ==================== MYTH POLL WIDGET ====================
-    function renderMythPoll() {
-      const total = state.mythPoll.reduce((sum, item) => sum + item.count, 0);
-      document.getElementById('mythPollTotal').textContent = total.toLocaleString();
-      const grid = document.getElementById('mythPollGrid');
-      grid.innerHTML = state.mythPoll.map(item => {
-        const pct = total ? Math.round((item.count / total) * 100) : 0;
-        const selected = state.userMythVote === item.id;
-        return `
-          <button data-vote="${item.id}" class="vote-btn flex flex-col items-center p-3 rounded-2xl border text-center transition-all ${selected ? 'border-pink-500 bg-[#FCE7F3]/60 dark:bg-pink-500/20 scale-[1.02]' : 'border-[var(--border-subtle)] bg-[var(--bg-sub)] hover:bg-black/5 dark:hover:bg-white/10'}">
-            <span class="text-2xl mb-1">${item.emoji}</span>
-            <span class="text-[12px] font-bold leading-snug">${item.label}</span>
-            <span class="text-[12px] font-extrabold tabular-nums mt-1 ${selected ? 'text-[#DB2777] dark:text-pink-300' : 'text-[var(--text-muted)]'}">${pct}%</span>
-            <div class="w-full h-1.5 rounded-full bg-black/10 dark:bg-white/10 mt-1.5 overflow-hidden">
-              <div class="h-full rounded-full ${selected ? 'bg-pink-500' : 'bg-gray-400 dark:bg-gray-500'}" style="width:${pct}%"></div>
-            </div>
-          </button>
-        `;
-      }).join('');
+    // ==================== LIVE KST CLOCK & REAL-TIME UV WIDGET ====================
+    let uvChartInstance = null;
 
-      grid.querySelectorAll('.vote-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.vote;
-          if (state.userMythVote === id) return;
-          if (state.userMythVote) {
-            const prev = state.mythPoll.find(v => v.id === state.userMythVote);
-            if (prev) prev.count--;
+    function getKstNow() {
+      const now = new Date();
+      const kstStr = now.toLocaleString('en-US', { timeZone: 'Asia/Seoul' });
+      return new Date(kstStr);
+    }
+
+    function updateLiveClock() {
+      const kst = getKstNow();
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      const y = kst.getFullYear();
+      const m = String(kst.getMonth() + 1).padStart(2, '0');
+      const d = String(kst.getDate()).padStart(2, '0');
+      const hh = String(kst.getHours()).padStart(2, '0');
+      const mm = String(kst.getMinutes()).padStart(2, '0');
+      const ss = String(kst.getSeconds()).padStart(2, '0');
+      const dateEl = document.getElementById('liveDateText');
+      const clockEl = document.getElementById('liveClockText');
+      if (dateEl) dateEl.textContent = `${y}.${m}.${d} (${days[kst.getDay()]})`;
+      if (clockEl) clockEl.textContent = `${hh}:${mm}:${ss} KST`;
+    }
+
+    function getUvLevel(uv) {
+      if (uv >= 8) return { label: '매우높음', color: '#F04452', pillCls: 'bg-[#FFEAEA] text-[#F04452]', tip: 'SPF50+/PA++++ 2시간마다 덧바르기 및 모자·양산 착용 권장' };
+      if (uv >= 6) return { label: '높음', color: '#F59E0B', pillCls: 'bg-[#FFF3E0] text-[#D97706]', pillDark: 'dark:bg-amber-500/20 dark:text-amber-300', tip: '자외선 차단 지수 높음! 검지·중지 두 마디 정량 도포 필수' };
+      if (uv >= 3) return { label: '보통', color: '#059669', pillCls: 'bg-[#E8F8F0] text-[#059669]', tip: '외출 시 SPF30+/PA+++ 이상 적정량 도포를 권장합니다.' };
+      return { label: '낮음', color: '#3182F6', pillCls: 'bg-[#E8F3FF] text-[#1B64DA]', tip: 'UVB는 낮지만 유리창을 투과하는 UVA 차단을 위해 실내에서도 선크림 권장' };
+    }
+
+    function renderUvChart() {
+      const ctx = document.getElementById('uvChartCanvas');
+      if (!ctx) return;
+      if (uvChartInstance) uvChartInstance.destroy();
+
+      const kstHour = getKstNow().getHours();
+      const labels = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}시`);
+      const data = state.uvHourlyData;
+      const pointColors = data.map((v, i) => i === kstHour ? '#F04452' : getUvLevel(v).color);
+      const pointRadii = data.map((_, i) => i === kstHour ? 6 : 2.5);
+
+      uvChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: '자외선 지수 (UV)',
+            data,
+            borderColor: '#3182F6',
+            backgroundColor: state.darkMode ? 'rgba(49, 130, 246, 0.16)' : 'rgba(49, 130, 246, 0.12)',
+            fill: true,
+            tension: 0.35,
+            borderWidth: 2.5,
+            pointBackgroundColor: pointColors,
+            pointBorderColor: state.darkMode ? '#1B1F27' : '#FFFFFF',
+            pointBorderWidth: 1.5,
+            pointRadius: pointRadii,
+            pointHoverRadius: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (c) => {
+                  const val = Number(c.raw).toFixed(1);
+                  const lv = getUvLevel(c.raw).label;
+                  const nowTag = c.dataIndex === kstHour ? ' (현재 시각)' : '';
+                  return `UV ${val} · ${lv}${nowTag}`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              suggestedMax: 6,
+              grid: { color: state.darkMode ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)' },
+              ticks: { stepSize: 2 }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { maxTicksLimit: 8 }
+            }
           }
-          state.userMythVote = id;
-          const target = state.mythPoll.find(v => v.id === id);
-          if (target) target.count++;
-          renderMythPoll();
-          showToast(`'${target.label}'에 투표가 반영되었습니다.`);
-        });
+        }
       });
     }
+
+    async function fetchLiveUvData() {
+      const badge = document.getElementById('uvCurrentBadge');
+      const pill = document.getElementById('uvRiskPill');
+      const advice = document.getElementById('uvAdviceText');
+      const maxEl = document.getElementById('uvMaxText');
+      const updatedEl = document.getElementById('uvUpdatedAt');
+      const locEl = document.getElementById('uvLocationLabel');
+
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.uvLat}&longitude=${state.uvLon}&current=uv_index&hourly=uv_index&timezone=Asia%2FSeoul&forecast_days=1`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('UV API error');
+        const json = await res.json();
+        const hourly = (json.hourly && Array.isArray(json.hourly.uv_index)) ? json.hourly.uv_index.slice(0, 24) : [];
+        const currentUv = (json.current && typeof json.current.uv_index === 'number') ? json.current.uv_index : (hourly[getKstNow().getHours()] || 0);
+
+        state.uvHourlyData = hourly.length === 24 ? hourly : Array(24).fill(0);
+        state.uvCurrentVal = currentUv;
+
+        const info = getUvLevel(currentUv);
+        const maxUv = Math.max(...state.uvHourlyData, currentUv);
+        const maxInfo = getUvLevel(maxUv);
+
+        if (locEl) locEl.textContent = `${state.uvLocationName} 실시간 UV`;
+        if (badge) {
+          badge.textContent = `UV ${currentUv.toFixed(1)} (${info.label})`;
+          badge.style.color = info.color;
+        }
+        if (pill) {
+          pill.textContent = `현재 ${info.label}`;
+          pill.className = `px-2 py-0.5 rounded-md text-[11px] font-bold ${info.pillCls}`;
+        }
+        if (advice) advice.textContent = info.tip;
+        if (maxEl) maxEl.textContent = `UV ${maxUv.toFixed(1)} (${maxInfo.label})`;
+        if (updatedEl) {
+          const kst = getKstNow();
+          updatedEl.textContent = `Open-Meteo 실시간 (${String(kst.getHours()).padStart(2, '0')}:${String(kst.getMinutes()).padStart(2, '0')} 갱신)`;
+        }
+        renderUvChart();
+      } catch (err) {
+        // Offline / fallback curve for winter Seoul daytime UV
+        state.uvHourlyData = [0,0,0,0,0,0,0,0.1,0.4,1.1,1.8,2.4,2.6,2.3,1.7,0.9,0.3,0,0,0,0,0,0,0];
+        const kstHour = getKstNow().getHours();
+        const fallbackUv = state.uvHourlyData[kstHour] || 0;
+        const info = getUvLevel(fallbackUv);
+        if (badge) badge.textContent = `UV ${fallbackUv.toFixed(1)} (${info.label})`;
+        if (pill) pill.textContent = '예상 데이터';
+        if (advice) advice.textContent = '네트워크 연결 대기 중 · 서울 평균 계절 UV 추이를 표시합니다.';
+        if (maxEl) maxEl.textContent = 'UV 2.6 (낮음)';
+        renderUvChart();
+      }
+    }
+
+    document.getElementById('uvRefreshBtn').addEventListener('click', () => {
+      fetchLiveUvData();
+      showToast('실시간 자외선 데이터를 갱신했습니다.');
+    });
+
+    document.getElementById('uvGeoBtn').addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        showToast('이 브라우저에서는 위치 정보를 지원하지 않습니다.');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          state.uvLat = Number(pos.coords.latitude.toFixed(4));
+          state.uvLon = Number(pos.coords.longitude.toFixed(4));
+          state.uvLocationName = '내 위치';
+          fetchLiveUvData();
+          showToast('현재 위치의 실시간 자외선 지수를 불러왔습니다.');
+        },
+        () => showToast('위치 권한이 거부되어 서울 기준으로 표시합니다.')
+      );
+    });
 
     // ==================== FACT CHECK CAROUSEL ====================
     function openFactModal(item) {
@@ -1389,7 +1474,9 @@
 
     // ==================== INIT ====================
     switchView('home');
-    renderMythPoll();
+    updateLiveClock();
+    setInterval(updateLiveClock, 1000);
+    fetchLiveUvData();
     renderFactCarousel();
     renderGuideCarousel();
     renderHomePosts();
